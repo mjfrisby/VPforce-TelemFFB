@@ -169,12 +169,9 @@ class TestBladeSlap(BaseTelemetryEffectTestCase):
         inst.ac_update_blade_slap(telem, blade_ct=2)
         assert not self.mock_effects["blade_slap_y"].started
 
-    def test_dcs_g_loading_via_accs_vector(self):
-        # DCS/IL2 have no G field - normal load factor arrives as ACCs[1].
-        # A loaded turn at band speed must trigger the G-term there too
-        # (field report: no load-induced slap at all in DCS).
-        inst, telem = self._make(ACCs=[0.0, 1.65, 0.0])
-        telem["G"] = None
+    def test_g_loading_from_the_load_factor(self):
+        # a loaded turn at band speed triggers the G-term on every sim
+        inst, telem = self._make(G=1.65)
         inst.ac_update_blade_slap(telem, blade_ct=2)
         assert telem["_blade_slap_sig"] == pytest.approx(
             inst.blade_slap_g_factor * 0.75, abs=0.01)

@@ -161,23 +161,15 @@ class MotionEffectsMixIn(AircraftEffectUtilsBase):
         """Generates a G-based forward force upon landing or large bump.
 
         Telemetry:
-            Read (MSFS/XPLANE): AccBody[1] - float (g); vertical body-frame acceleration;
-                                              index [1] taken directly
-            Read (DCS/IL2/BMS): ACCs[1]    - float (g); vertical G with 1 g level-flight bias;
-                                              index [1] minus 1.0 gives net vertical G
-            Read: SimOnGround  - int (0 or 1); effect active only when on the ground (1)
+            Read: AccBody[1]  - float (g); net vertical acceleration, every sim
+                  SimOnGround - int (0 or 1); effect active only when on the ground (1)
         """
 
         max_force = self.touchdown_effect_max_force
         max_g = self.touchdown_effect_max_gs
         if self.is_collective() or self.is_pedals():
             return
-        if self._sim_is("DCS") or self._sim_is_il2() or self._sim_is('BMS'):
-            gs = round((telem_data.ACCs or [0, 0])[1] - 1, 2)
-        elif self._sim_is("MSFS") or self._sim_is("XPLANE"):
-            gs = round((telem_data.AccBody or [0, 0])[1], 2)
-        else:
-            return
+        gs = round((telem_data.AccBody or [0, 0])[1], 2)
 
         if not self.touchdown_effect_enabled:
             self.effects.dispose("touchdown")

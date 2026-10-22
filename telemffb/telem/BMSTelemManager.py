@@ -362,9 +362,10 @@ class BMSManager(TelemParserBase):
         self.telem_data['SimOnGround'] = 1 if self.on_ground else 0
         self.telem_data['BumpIntensity'] = self.bump_intensity
 
-        # G-forces - match aircraft_base format exactly
-        self.telem_data['ACCs'] = self.acceleration_Gs  # DCS/IL2 format
-        self.telem_data['G'] = self.acceleration_Gs[1]  # MSFS format (normal G only)
+        # BMS supplies the normal load factor only: AccBody carries it as the
+        # net vertical element, lateral and longitudinal unknown
+        self.telem_data['G'] = self.acceleration_Gs[1]
+        self.telem_data['AccBody'] = [0.0, self.acceleration_Gs[1] - 1.0, 0.0]
         
         # Control surfaces - match aircraft_base field names
         self.telem_data['Flaps'] = [self.flaps_position]  # List format for compatibility

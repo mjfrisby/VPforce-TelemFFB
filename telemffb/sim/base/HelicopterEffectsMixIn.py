@@ -365,9 +365,7 @@ class HelicopterEffectsMixIn(AdvancedSpringMixIn):
             Read: BladeSlap     - float (0..1, XPLANE plugin); native signal
                   IAS           - float (m/s); speed band peaks at blade_slap_band_center
                   VerticalSpeed - float (m/s); descent angle band peaks ~6 deg
-                  G             - float (MSFS/XP); loaded-flare/turn contribution
-                  ACCs          - List[float] (g, DCS/IL2); index [1] = normal
-                                  load factor, used when G is absent
+                  G             - float (g); loaded-flare/turn contribution
             Written: _blade_slap_src ("native" | "inferred"; active source)
         """
         if self._sim_is_xplane() and self.blade_slap_use_native:
@@ -395,13 +393,7 @@ class HelicopterEffectsMixIn(AdvancedSpringMixIn):
         else:
             descent_term = 0.0
 
-        # G source differs per sim: MSFS/XP report G directly; DCS/IL2 ship
-        # the body acceleration vector (ACCs, normal axis at [1]) instead.
         g_load = telem_data.G
-        if g_load is None:
-            accs = telem_data.ACCs
-            if isinstance(accs, (list, tuple)) and len(accs) > 1:
-                g_load = accs[1]
         g_term = utils.clamp(((g_load or 1.0) - 1.15) * 1.5, 0.0, 1.0)
 
         return utils.clamp(

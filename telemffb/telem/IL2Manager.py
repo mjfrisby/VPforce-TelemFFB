@@ -221,9 +221,9 @@ class IL2TelemParser(TelemParserBase):
         self.ffb_records: list = []
 
         self.acceleration_Gs: list = []
-        self.acc_vectors: list = []
-        self.rot_velocity: list = []
-        self.rot_accel: list = []
+        self.motion_orientation: list = []
+        self.motion_spin: list = []
+        self.motion_acceleration: list = []
         self.guns_dict = {}
         self._changes = {}
         self._change_counter = {}
@@ -283,7 +283,7 @@ class IL2TelemParser(TelemParserBase):
 
         self.telem_data['T'] = self.state.tick
         self.telem_data['WeightOnWheels'] = pressure_list
-        self.telem_data['ACCs'] = self.state.acceleration_Gs
+        self.telem_data['G'] = self.state.acceleration_Gs[1]
         self.telem_data['BuffetFrequency'] = self.state.stall_buffet_frequency
         self.telem_data['BuffetAmplitude'] = self.state.stall_buffet_amplitude * 10  # multiply by factor of 10 to make usable in 0-1.0 range
         self.telem_data['Flaps'] = self.state.flaps_position
@@ -307,9 +307,13 @@ class IL2TelemParser(TelemParserBase):
         self.telem_data['unknown_evt_6'] = self.ev6_data
         self.telem_data['unknown_evt_13'] = self.ev13_data
         self.telem_data['unknown_evt_14'] = self.ev14_data
-        self.telem_data['acc_vectors'] = self.acc_vectors
-        self.telem_data['rot_velocity'] = self.rot_velocity
-        self.telem_data['rot_accel'] = self.rot_accel
+        self.telem_data['MotionOrientation'] = self.motion_orientation
+        self.telem_data['MotionSpin'] = self.motion_spin
+        if self.motion_acceleration:
+            # the packet's acceleration is gravity-removed, in m/s^2, x forward,
+            # y left, z up; AccBody is [right, up, forward] in g
+            ax, ay, az = self.motion_acceleration
+            self.telem_data['AccBody'] = [-ay * mpss2gs, az * mpss2gs, ax * mpss2gs]
         for state_type, values in self.unknown_states.items():
             self.telem_data[f'unknown_state_{state_type}'] = values
         if G.il2_ffb_device_ordinal is not None:
@@ -352,11 +356,12 @@ class IL2TelemParser(TelemParserBase):
         tick = data.get_uint32()
         self.state.tick = tick
 
-        self.acc_vectors = data.get_vector3f()
-        self.rot_velocity = data.get_vector3f()
-        self.rot_accel = data.get_vector3f()
+        # Il2_MotionOutput.pdf: [yaw, pitch, roll] rad, spin rad/s, acceleration m/s^2
+        self.motion_orientation = data.get_vector3f()
+        self.motion_spin = data.get_vector3f()
+        self.motion_acceleration = data.get_vector3f()
 
-        dbg(1,"acc", self.acc_vectors)
+        dbg(1,"acc", self.motion_acceleration)
 
     def decode_ffb(self, data: BinaryDataReader):
         tick = data.get_uint32()

@@ -368,18 +368,15 @@ class BaseTelemetryData:
 
     # -- Acceleration / G-load --
 
-    ACCs: Optional[List[float]]
-    """Acceleration vector in g-forces.  
-    DCS: LoGetAccelerationUnits() — [x, y, z] in g.  
-    MSFS: ACCELERATION BODY [X, Y, Z] — converted from ft/s² to g (×0.031081).  
-    IL2: acceleration from shared memory [x, y, z] — converted m/s² to g.  
-    BMS: [0.0, normal_g, 0.0] — only normal (Y) axis available.  
-    """
-
     AccBody: Optional[List[float]]
-    """Raw body-frame acceleration from MSFS.  
-    MSFS: ACCELERATION BODY [X, Y, Z] SimVars — ft/s².  
-    Other sims: not available.  
+    """Net acceleration of the airframe in its own axes, [right, up, forward], in g,
+    gravity removed: zero at rest and in steady level flight.  
+    MSFS: ACCELERATION BODY X/Y/Z — ft/s² × 0.031081.  
+    XPLANE: local_ax/ay/az rotated into the airframe's axes by the plugin.  
+    DCS: LoGetAccelerationUnits (specific force in body axes) with the gravity
+    direction for the current pitch and bank removed, in the DLL and the Lua.  
+    IL2: the motion packet's acceleration (m/s², x forward, y left, z up) → g.  
+    BMS: [0, G − 1, 0]; the sim supplies the normal load factor only.  
     """
 
     AccBody_ms: Optional[List[float]]
@@ -388,16 +385,18 @@ class BaseTelemetryData:
     """
 
     G: Optional[float]
-    """Total G-force (normal axis).  
-    MSFS: G FORCE SimVar — g.  
-    BMS: acceleration_Gs[1] (normal G) — g.  
-    DCS/IL2: not directly available (use ACCs[1] instead).  
+    """Normal load factor in g, 1.0 in steady level flight.  
+    MSFS: G FORCE SimVar.  
+    XPLANE: g_nrml.  
+    DCS: LoGetAccelerationUnits y.  
+    IL2: the state packet's acceleration y / 9.81.  
+    BMS: gs, IVibe Gforce when present.  
     """
 
     Gaxil: Optional[float]
     """Axial (longitudinal) G-force.  
     XP: From X-Plane plugin dataref.  
-    Used in DecelerationEffectMixIn for X-Plane deceleration calculation.  
+    Not read by an effect; AccBody[2] carries the longitudinal term.  
     """
 
     # -- Velocity vectors --
@@ -1550,6 +1549,16 @@ class BaseTelemetryData:
     BuffetAmplitude: Optional[float]
     """Stall buffet amplitude (scaled ×10 for usability).  
     IL2: stall_buffet_amplitude × 10 — normalized 0-1 range.  
+    """
+
+    MotionOrientation: Optional[List[float]]
+    """IL2: the motion packet's [yaw, pitch, roll] in radians, axes x forward,
+    y left, z up, so pitch is nose-up negative and yaw nose-left positive.  
+    """
+
+    MotionSpin: Optional[List[float]]
+    """IL2: the motion packet's rotation rates [roll, pitch, yaw] in rad/s about
+    x forward, y left, z up: roll right-positive, pitch nose-up negative.  
     """
 
     FFBRecords: Optional[str]

@@ -1137,12 +1137,9 @@ TOUCHDOWN = PreviewSpec(
     method='ac_update_touchdown_effect',
     kind='ramp',
     # a 0.3 s bump of vertical G up to the profile's max G (= max force)
-    # and back, on the ground.  DCS-family G carries the 1 g bias.
-    fields={'*': {'SimOnGround': 1},
-            'DCS': {'ACCs': lambda ac, p: [0.0, 1.0 + ac.touchdown_effect_max_gs * p, 0.0]},
-            'BMS': {'ACCs': lambda ac, p: [0.0, 1.0 + ac.touchdown_effect_max_gs * p, 0.0]},
-            'MSFS': {'AccBody': lambda ac, p: [0.0, ac.touchdown_effect_max_gs * p, 0.0]},
-            'XPLANE': {'AccBody': lambda ac, p: [0.0, ac.touchdown_effect_max_gs * p, 0.0]}},
+    # and back, on the ground.
+    fields={'*': {'SimOnGround': 1,
+                  'AccBody': lambda ac, p: [0.0, ac.touchdown_effect_max_gs * p, 0.0]}},
     schedule=((0.15, 0.0, 1.0), (0.1, 1.0, 1.0), (0.15, 1.0, 0.0)),   # a defined thump at the peak
     tail=0.3,
     constant_force=True,
@@ -1169,12 +1166,8 @@ DECELERATION = PreviewSpec(
     # a braking run on the ground: longitudinal G builds to the profile's
     # max over 1.5 s, holds a second, releases over 1.5 s.  The effect
     # smooths over 8 frames, so the push lags the stimulus slightly.
-    fields={'*': {'WeightOnWheels': [1.0, 1.0, 1.0], 'TAS': 30.0, 'speedbrakes_value': 0.0},
-            'DCS': {'ACCs': lambda ac, p: [-_decel_g(ac, p), 0.0, 0.0]},
-            'BMS': {'ACCs': lambda ac, p: [-_decel_g(ac, p), 0.0, 0.0]},
-            'IL2': {'ACCs': lambda ac, p: [-_decel_g(ac, p), 0.0, 0.0]},
-            'MSFS': {'AccBody': lambda ac, p: [0.0, 0.0, -_decel_g(ac, p)]},
-            'XPLANE': {'Gaxil': lambda ac, p: _decel_g(ac, p)}},
+    fields={'*': {'WeightOnWheels': [1.0, 1.0, 1.0], 'TAS': 30.0, 'speedbrakes_value': 0.0,
+                  'AccBody': lambda ac, p: [0.0, 0.0, -_decel_g(ac, p)]}},
     schedule=((1.5, 0.0, 1.0), (1.0, 1.0, 1.0), (1.5, 1.0, 0.0)),
     tail=0.3,
     constant_force=True,
@@ -1299,10 +1292,9 @@ BLADE_SLAP = PreviewSpec(
     fields={'*': {'WeightOnWheels': [0, 0, 0],
                   'IAS': lambda ac, p: ac.blade_slap_band_center or 32.4,
                   'VerticalSpeed': _blade_slap_sink,
-                  'RotorRPM': ROTOR_RPM_NOMINAL},
-            'DCS': {'ACCs': [0.0, 1.0, 0.0]},
-            'MSFS': {'G': 1.0},
-            'XPLANE': {'G': 1.0, 'PropRPM': [ROTOR_RPM_NOMINAL], 'BladeSlap': 1.0}},
+                  'RotorRPM': ROTOR_RPM_NOMINAL,
+                  'G': 1.0},
+            'XPLANE': {'PropRPM': [ROTOR_RPM_NOMINAL], 'BladeSlap': 1.0}},
     kwargs={'blade_ct': Attr('rotor_blade_count')},
     duration=HOLD_SECONDS,
     tail=0.0,

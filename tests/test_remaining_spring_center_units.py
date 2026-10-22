@@ -93,7 +93,8 @@ class TestAdvancedSpringCenterUnits(BaseTelemetryEffectTestCase):
             "IAS": 50.0,
             "TAS": 50.0,
             "WeightOnWheels": [0],
-            "ACCs": [0.0, 1.0, 0.0],
+            "AccBody": [0.0, 0.0, 0.0],
+            "G": 1.0,
         })
         return instance
 

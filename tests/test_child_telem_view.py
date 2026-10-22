@@ -41,7 +41,7 @@ def master(monkeypatch):
 
 
 def _frame(**values):
-    return BaseTelemetryData({'N': 'Bell 407', 'TAS': 61.5, 'ACCs': [0.1, -0.2, 1.0], **values})
+    return BaseTelemetryData({'N': 'Bell 407', 'TAS': 61.5, 'AccBody': [0.1, -0.2, 1.0], **values})
 
 
 class TestWhoSends:
@@ -59,7 +59,7 @@ class TestWhoSends:
         m_ipc, _ = master
         m_ipc._handle_message(message, ('127.0.0.1', 41001))
         shown = m_ipc.child_view.frame('pedals')
-        assert (shown['N'], shown['TAS'], shown['ACCs']) == ('Bell 407', 61.5, [0.1, -0.2, 1.0])
+        assert (shown['N'], shown['TAS'], shown['AccBody']) == ('Bell 407', 61.5, [0.1, -0.2, 1.0])
 
     def test_asking_another_child_stops_this_one(self, child):
         ipc, sent = child

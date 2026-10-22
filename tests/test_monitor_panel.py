@@ -200,10 +200,10 @@ class TestTelemetryRows:
         assert values[keys.index('RPM')] == '2500.000'
 
     def test_list_elements_each_rendered_signed(self, panel):
-        """A vector value (ACCs matches the 'acc' pattern) gets every
+        """A vector value (AccBody matches the 'acc' pattern) gets every
         float element signed, not just the negative one - so the columns
         line up instead of only the sign-crossing element jittering."""
-        panel.update_telemetry({'ACCs': [1.0, -2.0, 0.5]})
+        panel.update_telemetry({'AccBody': [1.0, -2.0, 0.5]})
         assert panel._telem_model.column_values(_VALUE_COL)[0] == '[+1.000, -2.000, +0.500]'
 
     def test_pattern_matched_key_is_signed_even_when_never_negative(self, panel):

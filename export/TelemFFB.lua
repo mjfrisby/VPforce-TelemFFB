@@ -282,7 +282,8 @@ local f_telemFFB = {
           local pitch, bank, yaw = LoGetADIPitchBankYaw()
           local aoa = LoGetAngleOfAttack()
           local acceleration = LoGetAccelerationUnits()
-          local AccelerationUnits = "0.00~0.00~0.00"
+          local AccBody = "0.000~0.000~0.000"
+          local G = "1.000"
           local IAS = LoGetIndicatedAirSpeed() -- m/s
           local M_number = LoGetMachNumber()
           local AirPressure = LoGetBasicAtmospherePressure() -- * 13.60 -- mmHg to kg/m2
@@ -315,8 +316,15 @@ local f_telemFFB = {
 
           local mech = LoGetMechInfo()
 
-          if acceleration then
-            AccelerationUnits = string.format("%.2f~%.2f~%.2f", acceleration.x, acceleration.y, acceleration.z)
+          if acceleration and obj then
+            -- the airframe's net acceleration in g, [right, up, forward] like MSFS:
+            -- LoGetAccelerationUnits is the specific force (gravity included) in
+            -- body axes x forward, y up, z right, so the gravity direction for the
+            -- current pitch and bank is removed
+            local st, ct = math.sin(obj.Pitch), math.cos(obj.Pitch)
+            local sb, cb = math.sin(obj.Bank), math.cos(obj.Bank)
+            AccBody = string.format("%.3f~%.3f~%.3f", acceleration.z + ct * sb, acceleration.y - ct * cb, acceleration.x - st)
+            G = string.format("%.3f", acceleration.y)
           end
 
           local myselfData
@@ -1479,7 +1487,8 @@ local f_telemFFB = {
             {"EngRPM", "%s", engineRPM},
             {"HydSys", "%s", hydraulicPressure},
             {"HydPress", "%s", hydraulicPressureSim},
-            {"ACCs", "%s", AccelerationUnits},
+            {"AccBody", "%s", AccBody},
+            {"G", "%s", G},
             {"Gun", "%s", CannonShells},
             {"Wind", "%s", windVelocityVectors},
             {"VlctVectors", "%s", velocityVectors},

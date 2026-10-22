@@ -143,40 +143,22 @@ class GForceEffectMixIn(AircraftEffectUtilsBase, GForceEffectProperties):
         self.ac_update_gforce_effect(telem_data)
 
     def _get_gs_data(self, telem_data: BaseTelemetryData) -> tuple:
-        """Get G-force data based on simulator type.
+        """The normal load factor and the longitudinal acceleration, this
+        frame and the last.
 
         Telemetry:
-            Read (MSFS/XPLANE):
-                G       - float (g); vertical G load; 1.0 = 1 g level flight,
-                          negative in inverted flight
-                AccBody - List[float] ([x, y, z] in g); body-frame acceleration;
-                          index [2] (longitudinal/lateral) used as y_gs for
-                          cross-coupling; index [2] sign convention: + = forward
-            Read (DCS/IL2/BMS):
-                ACCs    - List[float] ([x, y, z] in g); index [1] = normal G (gs),
-                          index [0] = lateral/longitudinal G (y_gs)
+            Read: G       - float (g); normal load factor, 1.0 in level flight,
+                            negative inverted
+                  AccBody - List[float] ([right, up, forward] in g, gravity removed);
+                            index [2] is the longitudinal cross-coupling term
         """
-        if self._sim_is("DCS") or self._sim_is_il2() or self._sim_is('BMS'):
-            accs = telem_data.ACCs
-            if not accs:
-                return None, None, None, None
-            gs = accs[1]
-            y_gs = accs[0]
-            last_accs = self._last_telem_data.ACCs or [0, 0, 0]
-            last_gs = last_accs[1]
-            last_y_gs = last_accs[0]
-        elif self._sim_is("MSFS") or self._sim_is('XPLANE'):
-            gs = telem_data.G
-            acc_body = telem_data.AccBody
-            if not acc_body:
-                return None, None, None, None
-            y_gs = acc_body[2]
-            last_acc_body = self._last_telem_data.AccBody or [0, 0, 0]
-            last_gs = self._last_telem_data.G or 0
-            last_y_gs = last_acc_body[2]
-        else:
+        gs = telem_data.G
+        acc_body = telem_data.AccBody
+        if gs is None or not acc_body:
             return None, None, None, None
-        return gs, y_gs, last_gs, last_y_gs
+        last_acc_body = self._last_telem_data.AccBody or [0, 0, 0]
+        last_gs = self._last_telem_data.G or 0
+        return gs, acc_body[2], last_gs, last_acc_body[2]
 
     def _ac_run_new_gforce_effect(self, telem_data: BaseTelemetryData):
         """Apply new G-force effects based on aircraft acceleration.

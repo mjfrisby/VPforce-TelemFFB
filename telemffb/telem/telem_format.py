@@ -173,7 +173,7 @@ SIGNED_EXACT_KEYS = frozenset({
 #: Case-insensitive substrings that mark a key as signed by convention:
 #: trims, deflections, positions, accelerations, velocities and the like
 #: are offsets from a zero point rather than magnitudes, so they cross
-#: zero routinely (this is what makes ACCs/VelWorld/StickXY jitter worst).
+#: zero routinely (this is what makes AccBody/VelWorld/StickXY jitter worst).
 SIGNED_KEY_PATTERNS = (
     'trim', 'defl', 'acc', 'vel', 'wind', 'force', 'stick', 'joy',
     'phys_', 'sema', 'cp_xy', 'vib', 'target_', 'rot_',

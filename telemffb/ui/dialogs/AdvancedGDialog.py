@@ -332,11 +332,7 @@ class AdvancedGDialog(QDialog, Ui_AdvancedGForceDialog):
             self.curve_neg.msg_label.hide()
 
     def draw_live_view(self, data):
-        gs = data.get("ACCs", None)
-        if gs is None:
-            gs = data.get('G')
-        else:
-            gs = gs[1]
+        gs = data.get('G')
         current_gains = G.telem_manager.currentAircraft.gforce_effect_adv_curve
         if current_gains == "none":
             for curve in (self.curve_pos, self.curve_neg):
