@@ -288,9 +288,11 @@ class Aircraft(
             incidence_vec = Vector(telem_data.VelWorld)
             wind_vec = Vector(telem_data.AmbWind)
             incidence_vec = incidence_vec - wind_vec
+            # Pitch and Roll arrive nose-up and right-roll positive; the rotation
+            # was written for the sim's native signs
             incidence_vec = incidence_vec.rotY(-(telem_data.Heading * rad))
-            incidence_vec = incidence_vec.rotX(-telem_data.Pitch * rad)
-            incidence_vec = incidence_vec.rotZ(-telem_data.Roll * rad)
+            incidence_vec = incidence_vec.rotX(telem_data.Pitch * rad)
+            incidence_vec = incidence_vec.rotZ(telem_data.Roll * rad)
 
         telem_data.Incidence = list(incidence_vec)
 

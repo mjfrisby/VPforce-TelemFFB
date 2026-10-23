@@ -305,16 +305,26 @@ class IL2TelemParser(TelemParserBase):
         self.telem_data["SeatData"] = self.seat_data
         self.telem_data['EngineShakeFrequency'] = list(self.state.engine_shake_frequency)
         self.telem_data['EngineShakeAmplitude'] = list(self.state.engine_shake_amplitude)
-        self.telem_data['AOA_rad'] = self.state.angle_of_attack_rad
-        self.telem_data['AOS_rad'] = self.state.angle_of_sideslip_rad
-        self.telem_data['AOA'] = self.state.angle_of_attack_rad * conv.rad2deg
-        self.telem_data['AOS'] = self.state.angle_of_sideslip_rad * conv.rad2deg
+        self.telem_data['AoA'] = self.state.angle_of_attack_rad * conv.rad2deg
+        self.telem_data['SideSlip'] = self.state.angle_of_sideslip_rad * conv.rad2deg
         self.telem_data['VerticalSpeed'] = self.state.vertical_speed_metres_second
         self.telem_data['unknown_evt_6'] = self.ev6_data
         self.telem_data['unknown_evt_13'] = self.ev13_data
         self.telem_data['unknown_evt_14'] = self.ev14_data
-        self.telem_data['MotionOrientation'] = self.motion_orientation
-        self.telem_data['MotionSpin'] = self.motion_spin
+        if self.motion_orientation:
+            # the motion packet's [yaw, pitch, roll] in radians about x forward,
+            # y left, z up: pitch is nose-up negative there, so it is negated
+            yaw, pitch, roll = self.motion_orientation
+            self.telem_data['Heading'] = (yaw * conv.rad2deg) % 360.0
+            self.telem_data['Pitch'] = -pitch * conv.rad2deg
+            self.telem_data['Roll'] = roll * conv.rad2deg
+        if self.motion_spin:
+            # spin [roll, pitch, yaw] rad/s in the same frame; VelRotBody is
+            # [pitch, yaw, roll] in deg/s, nose-up and nose-right positive
+            roll_rate, pitch_rate, yaw_rate = self.motion_spin
+            self.telem_data['VelRotBody'] = [-pitch_rate * conv.rad2deg,
+                                             -yaw_rate * conv.rad2deg,
+                                             roll_rate * conv.rad2deg]
         if self.motion_acceleration:
             # the packet's acceleration is gravity-removed, in m/s^2, x forward,
             # y left, z up; AccBody is [right, up, forward] in g

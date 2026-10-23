@@ -39,13 +39,12 @@ class TurbulenceModulator:
     The caller extracts sim-specific wind components and passes them as
     ``lateral``, ``vertical``, and ``longitudinal`` body-frame values.
 
-    Body-frame conventions per sim
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    Body-frame convention, every sim
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     ============  ===========  ============  ==============
-    Sim           Lateral      Vertical      Longitudinal
+    Lateral       Vertical     Longitudinal
     ============  ===========  ============  ==============
-    MSFS / XP     RelWind[0]   RelWind[1]    RelWind[2]
-    DCS           RelWind[2]   RelWind[1]    RelWind[0]
+    RelWind[0]    RelWind[1]   RelWind[2]
     ============  ===========  ============  ==============
 
     Signal chain

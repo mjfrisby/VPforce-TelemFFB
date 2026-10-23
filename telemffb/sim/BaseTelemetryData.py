@@ -283,14 +283,17 @@ class BaseTelemetryData:
     """
 
     SideSlip: Optional[float]
-    """Sideslip angle (beta).
-    DCS: computed from velocity vectors in TelemFFB.lua — degrees.
-    MSFS: INCIDENCE BETA SimVar — degrees.
-    IL2/BMS: not available.
+    """Sideslip angle, degrees, negative with the wind from the left.
+    MSFS: INCIDENCE BETA.
+    XPLANE: beta.
+    DCS: computed from the incidence vector by the export.
+    IL2: AOS.
+    BMS: not available.
     """
 
     VelRotBody: Optional[List[float]]
-    """Body-axis rotation velocities [X, Y, Z] — degrees per second.
+    """Body rates [pitch, yaw, roll] in deg/s.
+    DCS: LoGetAngularVelocity, reordered; IL2: the motion packet's spin.
     MSFS: ROTATION VELOCITY BODY X/Y/Z SimVars. X = pitch axis, Y = yaw
     axis, Z = roll (longitudinal) axis — Z drives the wing-drop buffet
     asymmetry proxy.
@@ -298,9 +301,11 @@ class BaseTelemetryData:
     """
 
     Incidence: Optional[List[float]]
-    """Incidence vector (used for velocity decomposition).  
-    DCS: computed from acceleration vectors in TelemFFB.lua — [x, y, z].  
-    Other sims: not available.  
+    """Airflow relative to the airframe, [lateral, vertical, longitudinal] m/s.  
+    MSFS: VelWorld minus AmbWind rotated into the body frame (Aircraft.py).  
+    XPLANE: VelAcf.  
+    DCS: the export's incidence vector, reordered.  
+    IL2/BMS: not available.  
     """
 
     # -- Attitude / orientation --
@@ -309,25 +314,30 @@ class BaseTelemetryData:
     """True heading.  
     DCS: LoGetSelfData().Heading — converted from radians to degrees.  
     MSFS: PLANE HEADING DEGREES TRUE SimVar — degrees.  
-    IL2/BMS: not available.  
+    IL2: the motion packet's yaw, degrees.  
+    BMS: not available.  
     """
 
     Pitch: Optional[float]
     """Pitch angle in degrees.
-    DCS: LoGetADIPitchBankYaw()[0] — converted from radians to degrees.
-    MSFS: PLANE PITCH DEGREES SimVar — NOTE: negative = nose up.
-    XP: sim/flightmodel/position/theta — positive = nose up.
-    IL2/BMS: not available.
-    Sign convention differs between sims; consumers should use relative /
+    Nose-up positive on every sim.
+    DCS: LoGetSelfData().Pitch in degrees.
+    MSFS: PLANE PITCH DEGREES, negated at the subscription (the sim is nose-down positive).
+    XP: sim/flightmodel/position/theta.
+    IL2: the motion packet's pitch, negated (its frame is y left).
+    BMS: not available.
+    Consumers should still use relative /
     absolute-value comparisons (see TrimCalibrator pitch guard).
     """
 
     Roll: Optional[float]
     """Bank/roll angle in degrees.
-    DCS: LoGetADIPitchBankYaw()[1] — converted from radians to degrees.
-    MSFS: PLANE BANK DEGREES SimVar — degrees.
-    XP: sim/flightmodel/position/phi — positive = right wing down.
-    IL2/BMS: not available.
+    Right-roll positive on every sim.
+    DCS: LoGetSelfData().Bank in degrees.
+    MSFS: PLANE BANK DEGREES, negated at the subscription (the sim is left-roll positive).
+    XP: sim/flightmodel/position/phi.
+    IL2: the motion packet's roll.
+    BMS: not available.
     """
 
     # -- Position --
@@ -337,7 +347,7 @@ class BaseTelemetryData:
     DCS: LoGetAltitudeAboveGroundLevel() — meters.  
     MSFS: computed from altitude data — meters.  
     IL2: above_ground_level_metres — meters.  
-    BMS: altitude_agl from FlightData — meters.  
+    BMS: radar altitude, meters; absent while the radar altitude is invalid.  
     """
 
     MSL: Optional[float]
@@ -395,12 +405,6 @@ class BaseTelemetryData:
 
     # -- Velocity vectors --
 
-    VlctVectors: Optional[List[float]]
-    """World-frame velocity vector.  
-    DCS: LoGetVectorVelocity() — [x, y, z] m/s.  
-    Other sims: see VelWorld.  
-    """
-
     VelAcf: Optional[List[float]]
     """Aircraft-frame velocity vector.  
     Computed from incidence and TAS — [x, y, z] m/s.  
@@ -408,22 +412,18 @@ class BaseTelemetryData:
 
     VelWorld: Optional[List[float]]
     """World-frame velocity vector.  
-    DCS: LoGetVectorVelocity() — [x, y, z] m/s.  
-    MSFS: VELOCITY WORLD [X, Y, Z] SimVars — m/s.  
+    World-frame velocity [east, up, north] m/s.  
+    MSFS: VELOCITY WORLD [X, Y, Z].  
+    DCS: LoGetVectorVelocity, reordered from [north, up, east].  
     """
 
     # -- Wind --
 
-    Wind: Optional[Tuple[float, float, float]]
-    """Wind velocity vector.  
-    DCS: LoGetVectorWindVelocity() — [x, y, z] m/s.  
-    Other sims: see AmbWind.  
-    """
-
     AmbWind: Optional[List[float]]
     """Ambient wind velocity vector.  
-    MSFS: AMBIENT WIND [X, Y, Z] SimVars — m/s.  
-    DCS: computed from wind vector — [x, y, z] m/s.  
+    World-frame wind [east, up, north] m/s.  
+    MSFS: AMBIENT WIND [X, Y, Z].  
+    DCS: LoGetVectorWindVelocity, reordered from [north, up, east].  
     """
 
     RelWind: Optional[List[float]]
@@ -432,10 +432,9 @@ class BaseTelemetryData:
     **Body-frame axis conventions differ per sim:**
 
     ===========  =====================  ================  =========================
-    Sim          [0]                    [1]               [2]
+    Every sim    [0]                    [1]               [2]
     ===========  =====================  ================  =========================
-    MSFS / XP    lateral (stbd +)       vertical (up +)   longitudinal (fwd +)
-    DCS          longitudinal (fwd +)   vertical (up +)   lateral (stbd +)
+                 lateral (stbd +)       vertical (up +)   longitudinal (fwd +)
     ===========  =====================  ================  =========================
 
     MSFS: RELATIVE WIND VELOCITY BODY [X, Y, Z] SimVars — includes aircraft
@@ -1510,16 +1509,6 @@ class BaseTelemetryData:
     BuffetAmplitude: Optional[float]
     """Stall buffet amplitude (scaled ×10 for usability).  
     IL2: stall_buffet_amplitude × 10 — normalized 0-1 range.  
-    """
-
-    MotionOrientation: Optional[List[float]]
-    """IL2: the motion packet's [yaw, pitch, roll] in radians, axes x forward,
-    y left, z up, so pitch is nose-up negative and yaw nose-left positive.  
-    """
-
-    MotionSpin: Optional[List[float]]
-    """IL2: the motion packet's rotation rates [roll, pitch, yaw] in rad/s about
-    x forward, y left, z up: roll right-positive, pitch nose-up negative.  
     """
 
     FFBRecords: Optional[str]

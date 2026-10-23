@@ -103,7 +103,8 @@ class BMSManager(TelemParserBase):
         self.airspeed_kias: float = 0.0
         self.airspeed_mach: float = 0.0
         self.alpha_deg: float = 0.0
-        self.altitude_agl: float = 0.0
+        self.altitude_agl: Optional[float] = None  # only with a valid radar altitude
+        self.vertical_speed: float = 0.0
         self.altitude_msl: float = 0.0
         
         # Landing gear
@@ -260,7 +261,8 @@ class BMSManager(TelemParserBase):
         # aircraft_base expects [lateral, normal, longitudinal] format
         self.acceleration_Gs = [0.0, data.gs, 0.0]  # Normal G in middle position
 
-        self.altitude_agl = data.z * ft_to_m  # Simplified - BMS doesn't provide direct AGL in basic FlightData
+        self.vertical_speed = -data.zDot * ft_to_m  # zDot is the down rate
+        self.altitude_agl = None
 
         # AoA for ownship
         self.alpha_deg = data.alpha
@@ -327,7 +329,8 @@ class BMSManager(TelemParserBase):
         self.telem_data['TAS'] = self.airspeed_kias * knots_to_ms  # Convert to m/s
         self.telem_data['IAS'] = self.airspeed_kias * knots_to_ms  # aircraft_base uses same for both
         self.telem_data['Mach'] = self.airspeed_mach
-        self.telem_data['AGL'] = self.altitude_agl
+        if self.altitude_agl is not None:
+            self.telem_data['AGL'] = self.altitude_agl
         self.telem_data['MSL'] = self.altitude_msl
         
         # Angle of attack (estimate for F-16)
@@ -385,7 +388,7 @@ class BMSManager(TelemParserBase):
         
         # Additional fields for aircraft_base compatibility
         self.telem_data["RetractableGear"] = 1
-        self.telem_data["VerticalSpeed"] = 0.0  # Not available in basic BMS telemetry
+        self.telem_data["VerticalSpeed"] = self.vertical_speed
         # self.telem_data["StallAoA"] = 25.0  # F-16 approximate stall AoA
         # self.telem_data["DesignSpeed"] = [250.0, 150.0, 180.0]  # Approximate F-16 speeds (vc, vs0, vs1)
 

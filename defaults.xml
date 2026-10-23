@@ -4132,6 +4132,22 @@
 		<effecttype>periodic</effecttype>
 		<grouping>Vibration</grouping>
 		<parentgroup>aerodynamics</parentgroup>
+		<order>11000</order>
+		<datatype>bool</datatype>
+		<name>aoa_buffeting_enabled</name>
+		<displayname>AoA/Stall Buffeting</displayname>
+		<prereq>airflow_group</prereq>
+		<IL2>true</IL2>
+		<IL2K>true</IL2K>
+		<joystick>true</joystick>
+		<pedals>true</pedals>
+		<collective>true</collective>
+		<value>false</value>
+	</defaults>
+	<defaults>
+		<effecttype>periodic</effecttype>
+		<grouping>Vibration</grouping>
+		<parentgroup>aerodynamics</parentgroup>
 		<order>11000.1</order>
 		<datatype>float</datatype>
 		<name>buffeting_intensity</name>
@@ -4140,6 +4156,8 @@
 		<info>Peak AoA buffeting intensity</info>
 		<DCS>true</DCS>
 		<BMS>true</BMS>
+		<IL2>true</IL2>
+		<IL2K>true</IL2K>
 		<MSFS>true</MSFS>
 		<XPLANE>true</XPLANE>
 		<joystick>true</joystick>
@@ -4370,6 +4388,7 @@
 		<prereq>airflow_group</prereq>
 		<DCS>true</DCS>
 		<BMS>true</BMS>
+		<MSFS>true</MSFS>
 		<joystick>true</joystick>
 		<value>false</value>
 	</defaults>
@@ -4385,6 +4404,7 @@
 		<info>Adjust the maximum intensity the wind effect can attain</info>
 		<DCS>true</DCS>
 		<BMS>true</BMS>
+		<MSFS>true</MSFS>
 		<joystick>true</joystick>
 		<pedals>true</pedals>
 		<validvalues>0,100</validvalues>

@@ -1208,7 +1208,7 @@ WIND = PreviewSpec(
     kind='hold',
     # the effect high-passes the wind SPEED at 3 Hz, so the gusts here sit
     # higher in frequency than turbulence's, on a steady 8 m/s breeze
-    fields={'*': {'Wind': Gusts(rms=(3.0, 3.0, 1.0), steady=(8.0, 0.0, 0.0),
+    fields={'*': {'AmbWind': Gusts(rms=(3.0, 3.0, 1.0), steady=(8.0, 0.0, 0.0),
                                 band=(1.0, 5.0))}},
     duration=8.0,
     tail=0.0,

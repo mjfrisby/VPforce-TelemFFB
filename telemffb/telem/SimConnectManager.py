@@ -419,8 +419,10 @@ class SimConnectManager(threading.Thread):
         SimVar("YokeXLinearPos", "YOKE X POSITION LINEAR", "Percent Over 100"),
         SimVar("YokeYPos", "YOKE Y POSITION", "Percent Over 100"),
         SimVar("RudderTrimPct", "RUDDER TRIM PCT", "Percent Over 100"),
-        SimVar("Pitch", "PLANE PITCH DEGREES", "degrees"),
-        SimVar("Roll", "PLANE BANK DEGREES", "degrees"),
+        # the sim reports nose-down and left-roll positive; every other sim is
+        # nose-up and right-roll positive
+        SimVar("Pitch", "PLANE PITCH DEGREES", "degrees", scale=-1),
+        SimVar("Roll", "PLANE BANK DEGREES", "degrees", scale=-1),
         SimVar("CyclicTrimX", "ROTOR LATERAL TRIM PCT", "Percent Over 100"),
         SimVar("CyclicTrimY", "ROTOR LONGITUDINAL TRIM PCT", "Percent Over 100"),
         SimVar("Heading", "PLANE HEADING DEGREES TRUE", "degrees"),

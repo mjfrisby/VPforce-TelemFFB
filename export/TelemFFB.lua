@@ -347,14 +347,16 @@ local f_telemFFB = {
           local wind_velocity = math.sqrt(wind.x^2 + wind.y^2 + wind.z^2)
           local wind_direction = calculate_wind_direction_2d(wind)
 
-          local velocityVectors = string.format("%.2f~%.2f~%.2f", vectorVel.x, vectorVel.y, vectorVel.z)
+          -- world vectors in the MSFS frame [east, up, north]; DCS reports [north, up, east]
+          local velocityVectors = string.format("%.2f~%.2f~%.2f", vectorVel.z, vectorVel.y, vectorVel.x)
 
           local incidence_vec = Vector(vectorVel.x, vectorVel.y, vectorVel.z)
           incidence_vec = incidence_vec - wind_vec
           incidence_vec = incidence_vec:rotY(-(2.0 * math.pi - obj.Heading))
           incidence_vec = incidence_vec:rotZ(-obj.Pitch)
           incidence_vec = incidence_vec:rotX(-obj.Bank)
-          local incidence = string.format("%.3f~%.3f~%.3f", incidence_vec.x, incidence_vec.y, incidence_vec.z)
+          -- body vectors [lateral, vertical, longitudinal]; the DCS body frame is x forward, y up, z right
+          local incidence = string.format("%.3f~%.3f~%.3f", incidence_vec.z, incidence_vec.y, incidence_vec.x)
           local calculated_TAS = math.sqrt(incidence_vec.x^2 + incidence_vec.y^2)
 
           -- calculate relative wind in body frame
@@ -363,7 +365,7 @@ local f_telemFFB = {
           rel_wind = rel_wind:rotY(-(2.0 * math.pi - obj.Heading))
           rel_wind = rel_wind:rotZ(-obj.Pitch)
           rel_wind = rel_wind:rotX(-obj.Bank)
-          rel_wind = string.format("%.3f~%.3f~%.3f", rel_wind.x, rel_wind.y, rel_wind.z)
+          rel_wind = string.format("%.3f~%.3f~%.3f", rel_wind.z, rel_wind.y, rel_wind.x)
 
           local tas = LoGetTrueAirSpeed() --ms^2
           local calc_alpha = 0
@@ -374,13 +376,7 @@ local f_telemFFB = {
           end
 
 
-          local windVelocityVectors =
-            string.format(
-            "%.2f~%.2f~%.2f",
-            wind.x,
-            wind.y,
-            wind.z
-          )
+          local windVelocityVectors = string.format("%.2f~%.2f~%.2f", wind.z, wind.y, wind.x)
           local CM = LoGetSnares()
           local MainPanel = GetDevice(0)
 
@@ -1482,18 +1478,20 @@ local f_telemFFB = {
             {"T", "%.3f", t},
             {"N", "%s", obj.Name},
             {"src", "%s", "DCS"},
-            {"SelfData", "%s", myselfData},
+            {"Heading", "%.2f", math.deg(obj.Heading)},
+            {"Pitch", "%.2f", math.deg(obj.Pitch)},
+            {"Roll", "%.2f", math.deg(obj.Bank)},
             {"EnginePCT", "%s", engineRPM},
             {"HydSys", "%s", hydraulicPressure},
             {"HydPress", "%s", hydraulicPressureSim},
             {"AccBody", "%s", AccBody},
             {"G", "%s", G},
             {"Gun", "%s", CannonShells},
-            {"Wind", "%s", windVelocityVectors},
-            {"VlctVectors", "%s", velocityVectors},
+            {"AmbWind", "%s", windVelocityVectors},
+            {"VelWorld", "%s", velocityVectors},
             {"VerticalSpeed", "%s", vertical_speed},
-            {"altASL", "%.2f", altAsl},
-            {"altAgl", "%.2f", altAgl},
+            {"MSL", "%.2f", altAsl},
+            {"AGL", "%.2f", altAgl},
             {"AoA", "%.2f", aoa},
             {"IAS", "%.2f", IAS},
             {"IAS_kt", "%.2f", IAS * 1.944},
@@ -1520,11 +1518,10 @@ local f_telemFFB = {
             {"AileronDeflPctLR", "%s", string.format("%.3f~%.3f", mech.controlsurfaces.eleron.left, mech.controlsurfaces.eleron.right)},
             {"RudderDeflPct", "%.3f", mech.controlsurfaces.rudder.right},
             {"Afterburner", "%s", AB},
-            {"DynamicPressure", "%.3f", DynamicPressure},
+            {"DynPressure", "%.3f", DynamicPressure},
             {"AirDensity", "%.3f", AirDensity},
             {"Incidence", "%s", incidence},  -- relative airstream in body frame
-            {"CAlpha", "%.3f", calc_alpha},
-            {"CBeta", "%.3f", calc_beta}, -- sideslip angle deg
+            {"SideSlip", "%.3f", calc_beta},
             {"RelWind", "%s", rel_wind}, --wind in body frame
             {"Damage", "%s", damage},
             {"Wind_Kts", "%.2f", wind_velocity * 1.944},
