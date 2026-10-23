@@ -108,7 +108,7 @@ class BuffetingEffectMixIn(AircraftEffectUtilsBase):
 
         Magnitude = airflow_factor x AoA ramp x buffeting_intensity, where
         airflow_factor is the DYNAMIC PRESSURE RATIO to the aircraft's own
-        configuration-blended stall speed: (TAS / Vstall_cfg)^2, capped at
+        configuration-blended stall speed: (IAS / Vstall_cfg)^2, capped at
         ACCEL_STALL_Q_CAP.  At its own 1g stall every aircraft reaches
         factor 1.0 — a 45 kt trainer buffets as fully as a 130 kt jet (the
         old fixed 0..75 kt scale permanently muted slow aircraft at the one
@@ -119,7 +119,7 @@ class BuffetingEffectMixIn(AircraftEffectUtilsBase):
 
         Telemetry:
             Read:    AoA            - float (degrees); angle of attack
-                     TAS            - float (m/s); scales magnitude via the
+                     IAS            - float (m/s); scales magnitude via the
                                        q-ratio airflow factor
                      StallAoA       - float (degrees); MSFS stall AoA
                      WarnAlpha      - float (degrees); X-Plane author-set
@@ -139,7 +139,7 @@ class BuffetingEffectMixIn(AircraftEffectUtilsBase):
             return
 
         aoa = telem_data.AoA or 0
-        tas = telem_data.TAS or 0
+        tas = telem_data.IAS or 0  # the stall speeds are indicated; the ratio is dynamic pressure
 
         flaps = utils.clamp(telem_data.Flaps or 0, 0.0, 1.0)
 
@@ -250,8 +250,8 @@ class BuffetingEffectMixIn(AircraftEffectUtilsBase):
         return freq, utils.clamp(mag, 0.0, 1.0)
 
     def ac_update_drag_buffet(self, telem_data: BaseTelemetryData, type: str):
-        drag_buffet_threshold = 100  # indicated TAS via telemetry
-        tas = telem_data.TAS or 0
+        drag_buffet_threshold = 100  # m/s indicated
+        tas = telem_data.IAS or 0
         if tas < drag_buffet_threshold:
             return 0
 

@@ -14,7 +14,7 @@ class ElevatorDroopEffectMixIn(AircraftEffectUtilsBase):
         """Apply elevator droop constant force when below 20 kt (simulates gravity-droop at low speed).
 
         Telemetry:
-            Read: TAS - float (m/s, ≥ 0); true airspeed; force linearly scales from
+            Read: IAS - float (m/s, ≥ 0); indicated airspeed; force linearly scales from
                          elevator_droop_force at 0 m/s down to 0 at 20 kt (~10.3 m/s)
         """
         if not self.is_joystick():
@@ -23,8 +23,9 @@ class ElevatorDroopEffectMixIn(AircraftEffectUtilsBase):
             self.effects.dispose('elev_droop')
             return
 
-        if telem_data['TAS'] < 20 * kt2ms:
-            force = utils.scale_clamp(telem_data['TAS'], (20 * kt2ms, 0), (0, self.elevator_droop_force))
+        ias = telem_data.IAS or 0
+        if ias < 20 * kt2ms:
+            force = utils.scale_clamp(ias, (20 * kt2ms, 0), (0, self.elevator_droop_force))
             self.effects['elev_droop'].constant(force, 180).envelope(
              attackFromForce=0,       # Start from zero for noticeable fade-in
              attackTime=1000,          # 1000ms attack

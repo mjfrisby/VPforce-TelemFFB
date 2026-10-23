@@ -587,7 +587,7 @@ STALL_BUFFET = PreviewSpec(
     # at 75 kt.  On MSFS / X-Plane the live band comes from the sim, so
     # the preview demonstrates intensity and renderer, not the band.
     fields={'*': {'AoA': ('buffet_aoa', 'stall_aoa'),
-                  'TAS': 75 * kt2ms,
+                  'IAS': 75 * kt2ms,
                   'WeightOnWheels': [0, 0, 0],
                   'Flaps': 0}},
     # 3 s onset sweep, 4 s at stall, 1 s recovery back to onset so the
@@ -616,7 +616,7 @@ ETL = PreviewSpec(
     # The blade count is passed the way the live loop passes it; without
     # it the effect hard-codes 2 blades at 250 RPM and the frequency is
     # wrong for the aircraft.
-    fields={'*': {'TAS': ('etl_start_speed', 'etl_stop_speed'),
+    fields={'*': {'TAS': ('etl_start_speed', 'etl_stop_speed'), 'IAS': ('etl_start_speed', 'etl_stop_speed'),
                   'WeightOnWheels': [0, 0, 0],
                   'RotorRPM': ROTOR_RPM_NOMINAL}},
     kwargs={'blade_ct': Attr('rotor_blade_count')},
@@ -674,7 +674,7 @@ OVERSPEED_SHAKE = PreviewSpec(
     kind='hold',
     # The overspeed branch of the ETL method: full strength 15 m/s past
     # the onset speed (its own scaling), well clear of the ETL band.
-    fields={'*': {'TAS': lambda ac, p: ac.overspeed_shake_start + 15.0,
+    fields={'*': {'IAS': lambda ac, p: ac.overspeed_shake_start + 15.0,
                   'WeightOnWheels': [0, 0, 0],
                   'RotorRPM': ROTOR_RPM_NOMINAL}},
     kwargs={'blade_ct': Attr('rotor_blade_count')},
@@ -1155,7 +1155,7 @@ DECELERATION = PreviewSpec(
     # a braking run on the ground: longitudinal G builds to the profile's
     # max over 1.5 s, holds a second, releases over 1.5 s.  The effect
     # smooths over 8 frames, so the push lags the stimulus slightly.
-    fields={'*': {'WeightOnWheels': [1.0, 1.0, 1.0], 'TAS': 30.0, 'Speedbrake': 0.0,
+    fields={'*': {'WeightOnWheels': [1.0, 1.0, 1.0], 'IAS': 30.0, 'Speedbrake': 0.0,
                   'AccBody': lambda ac, p: [0.0, 0.0, -_decel_g(ac, p)]}},
     schedule=((1.5, 0.0, 1.0), (1.0, 1.0, 1.0), (1.5, 1.0, 0.0)),
     tail=0.3,
@@ -1251,7 +1251,7 @@ VRS = PreviewSpec(
     # intensity scales with descent rate across the onset -> max band, so
     # sweep it and hold at the top; airspeed at zero keeps the effect's
     # speed gate open on every sim (it is silent above the threshold)
-    fields={'*': {'VerticalSpeed': _vrs_descent, 'TAS': 0.0, 'WeightOnWheels': [0, 0, 0]}},
+    fields={'*': {'VerticalSpeed': _vrs_descent, 'TAS': 0.0, 'IAS': 0.0, 'WeightOnWheels': [0, 0, 0]}},
     schedule=((3.0, 0.0, 1.0), (3.0, 1.0, 1.0)),
     tail=0.0,
     sims=('DCS', 'MSFS', 'BMS'),
@@ -1303,7 +1303,7 @@ ELEVATOR_DROOP = PreviewSpec(
     method='ac_override_elevator_droop',
     kind='ramp',
     # the force scales from nothing at 20 kt to full at rest
-    fields={'*': {'TAS': (20 * kt2ms, 0.0)}},
+    fields={'*': {'IAS': (20 * kt2ms, 0.0)}},
     schedule=((2.0, 0.0, 1.0), (3.0, 1.0, 1.0)),
     tail=0.0,
     constant_force=True,
@@ -1369,7 +1369,7 @@ AOA_REDUCTION = PreviewSpec(
     kind='ramp',
     # airborne with airspeed; the effect averages AoA over 8 frames and
     # keeps averaging on a steady input, so a plain hold reaches full
-    fields={'*': {'AoA': _critical_aoa, 'TAS': 50.0, 'WeightOnWheels': [0, 0, 0]}},
+    fields={'*': {'AoA': _critical_aoa, 'IAS': 50.0, 'WeightOnWheels': [0, 0, 0]}},
     schedule=((3.0, 0.0, 1.0), (3.0, 1.0, 1.0)),
     tail=0.0,
     constant_force=True,
@@ -1464,7 +1464,7 @@ IL2_RUNWAY_RUMBLE = PreviewSpec(
     kind='hold',
     # the IL-2 wrapper gates on rolling, near the ground, gear down, then
     # translates its own toggle and intensity onto the base effect
-    fields={'IL2': {'TAS': 15.0, 'AGL': 1.0, 'Gear': 1.0,
+    fields={'IL2': {'IAS': 15.0, 'AGL': 1.0, 'Gear': 1.0,
                     'WeightOnWheels': Jitter(center=0.5, amplitude=0.4, size=3)}},
     duration=4.0,
     constant_force=True,

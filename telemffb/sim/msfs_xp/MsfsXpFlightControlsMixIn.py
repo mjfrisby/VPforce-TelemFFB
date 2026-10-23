@@ -371,29 +371,23 @@ class MsfsXpFlightControlsMixIn(MsfsXpSteeringFrictionMixIn, MsfsXpFBWFlightCont
         return self._trim_calibrator
 
     def _calculate_airspeeds(self, telem_data: BaseTelemetryData, incidence_vec):
-        """Calculate and store airspeed values in telemetry data.
+        """Store the knot conversions and AccBody in m/s², and return the working
+        airspeed for the propwash model.
 
         Telemetry:
-            Read:    IAS     - float (m/s, ≥ 0); indicated airspeed; used as the working airspeed
+            Read:    IAS     - float (m/s, ≥ 0); indicated airspeed; the working airspeed
+                     TAS     - float (m/s); the sim's true airspeed, left as sent
                      AccBody - List[float] ([x, y, z] in g); body-frame acceleration;
                                each element multiplied by 9.80665 to produce AccBody_ms
-            Written: TAS         - OVERWRITTEN with IAS value (see TODO note in source)
-                     TAS_kt      - float (kt); IAS converted to knots
+            Written: TAS_kt      - float (kt); TAS in knots
                      IAS_kt      - float (kt); IAS in knots
                      AccBody_ms  - List[float] (m/s²); AccBody scaled from g to m/s²
-
-        Note: telem_data.TAS (true airspeed) is read from the sim but immediately
-              discarded and replaced with the IAS value. All downstream calculations
-              that reference TAS are therefore using IAS. See the TODO comment in source.
         """
-        # TODO: MSFS provides AIRSPEED TRUE via telem_data.TAS but it is discarded here.
-        # IAS is used instead (and written back into TAS), which underestimates propwash
-        # by ~17% at 10,000 ft (TAS ≈ 1.17×IAS there). The actuator-disc formula below
-        # is physically correct only when _airspeed is TAS. Revisit before changing;
-        # this affects all propwash-enhanced elevator and rudder dynamic pressures.
+        # The propwash model below is tuned on IAS; the actuator-disc formula is
+        # physically correct with TAS (about 17% more propwash at 10,000 ft) and the
+        # switch belongs with the next-generation dynamics work, not here.
         _airspeed = telem_data.IAS
-        telem_data.TAS = _airspeed
-        telem_data.TAS_kt = _airspeed * ms2kt
+        telem_data.TAS_kt = (telem_data.TAS or 0) * ms2kt
         telem_data.IAS_kt = telem_data.IAS * ms2kt
         telem_data.AccBody_ms = [x * 9.80665 for x in telem_data.AccBody]
         return _airspeed

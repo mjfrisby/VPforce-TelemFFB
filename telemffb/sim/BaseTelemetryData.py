@@ -93,20 +93,23 @@ class BaseTelemetryData:
     # -- Airspeed / atmosphere --
 
     TAS: Optional[float]
-    """True airspeed.  
-    DCS: LoGetTrueAirSpeed() — m/s.  
-    MSFS: AIRSPEED TRUE SimVar — m/s.  
-    IL2: indicated_air_speed_metres_second (same as IAS in IL2).  
-    BMS: airspeed_kias converted from knots to m/s.  
+    """True airspeed, m/s.  
+    MSFS: AIRSPEED TRUE.  
+    XPLANE: true_airspeed.  
+    DCS: the export's incidence-derived true airspeed.  
+    BMS: vt.  
+    IL2: not available.  
+    Read by the airflow effects (ETL, VRS); the dynamic-pressure effects and
+    the airspeed gates read IAS.  
     """
 
     TAS_kt: Optional[float]
     """True airspeed in knots.  
-    Computed: TAS / 0.514444.  Set by aircraft_base when needed.  
+    MSFS/XP: written by MsfsXpFlightControlsMixIn from TAS.  
     """
 
     IAS: Optional[float]
-    """Indicated airspeed.  
+    """Indicated airspeed, m/s, on every sim.  
     DCS: LoGetIndicatedAirSpeed() — m/s.  
     MSFS: AIRSPEED INDICATED SimVar — m/s.  
     IL2: indicated_air_speed_metres_second.  

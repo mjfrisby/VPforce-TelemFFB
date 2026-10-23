@@ -200,7 +200,8 @@ class PedalSpringOverrideMixIn(AdvancedSpringMixIn, AircraftParamsMixIn):
                 self.spring_x.set_offset(self.override_spring_cp0_x)
 
         elif self.spring_mode_is(SpringModeEnum.DYNAMIC) or self.spring_mode_is(SpringModeEnum.CUSTOM):
-            tas = telem_data.TAS or 0
+            # the Vs..Vne band is indicated airspeed, as the force is dynamic pressure
+            tas = telem_data.IAS or 0
 
             vs = self.aircraft_vs_speed
             vne = self.aircraft_vne_speed

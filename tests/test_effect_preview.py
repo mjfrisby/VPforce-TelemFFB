@@ -963,7 +963,7 @@ class TestOverspeedPreview(HoldPreviewCase):
         ac.etl_effect_enable = True
         ac.rotor_blade_count = 4
         runner = self._run_hold(ac, OVERSPEED_SHAKE, sim)
-        assert ac._telem_data['TAS'] == pytest.approx(85.0)
+        assert ac._telem_data['IAS'] == pytest.approx(85.0)
         y = self.mock_effects['overspeedY']._periodic
         assert y[0] == pytest.approx(ROTOR_RPM_NOMINAL / 75 * 4 * 0.75)   # 12 Hz
         assert y[1] == pytest.approx(0.2)                                # full: 15 m/s past onset
@@ -1977,7 +1977,7 @@ class TestElevatorDroopPreviews(BaseTelemetryEffectTestCase):
             runner.step()
             fx = self.mock_effects.get('elev_droop')
             mags.append(fx._magnitude if fx is not None and fx.started else 0.0)
-        assert ac._telem_data['TAS'] == pytest.approx(0.0)              # at rest
+        assert ac._telem_data['IAS'] == pytest.approx(0.0)              # at rest
         assert mags[0] == pytest.approx(0.0, abs=0.02)                  # nothing at 20 kt
         assert all(a <= b + 1e-9 for a, b in zip(mags[:20], mags[1:21]))   # building on the rollout
         assert mags[-1] == pytest.approx(0.4)                           # full at rest

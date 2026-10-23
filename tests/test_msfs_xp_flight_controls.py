@@ -46,12 +46,12 @@ class TestMsfsXpFlightControlsAerodynamics(BaseTelemetryEffectTestCase):
         # Act
         instance.on_telemetry(telem)
         
-        # Assert
-        assert "TAS" in telem
-        assert "TAS_kt" in telem
+        # Assert: TAS is left as the sim sent it (absent here), the knot
+        # conversions and AccBody_ms are written
+        assert telem.get("TAS") is None
+        assert telem["TAS_kt"] == 0.0
         assert "IAS_kt" in telem
         assert "AccBody_ms" in telem
-        assert abs(telem["TAS"] - 50.0) < 0.1
         from telemffb.utils import conversions as conv
         assert abs(telem["IAS_kt"] - 50.0 * conv.ms2kt) < 0.1  # ms2kt conversion
     

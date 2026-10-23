@@ -469,7 +469,7 @@ class AircraftEffectUtilsBase(object):
 
     def _should_skip_no_airspeed_effect(self, telem_data: BaseTelemetryData) -> bool:
         """Common check for effects that require airspeed."""
-        return not (telem_data.TAS or 0)
+        return not (telem_data.IAS or 0)
 
     def _is_telemetry_spike(self, y_gs: float, last_y_gs: float, threshold: float = 3.0) -> bool:
         """Check if telemetry shows a spike indicating crash or invalid data."""

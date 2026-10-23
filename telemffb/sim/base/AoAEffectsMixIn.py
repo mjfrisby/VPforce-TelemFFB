@@ -41,7 +41,7 @@ class AoAEffectsMixIn(AdvancedSpringMixIn, AircraftParamsMixIn):
         Telemetry:
             Read: AoA - float (degrees); angle of attack; 8-sample running average
                         compared against critical_aoa_start/max thresholds
-                  TAS - float (m/s, ≥ 0); true airspeed; effect suppressed below 10 m/s
+                  IAS - float (m/s, ≥ 0); indicated airspeed; effect suppressed below 10 m/s
         """
         if not self.aoa_reduction_effect_enabled:
             return
@@ -56,7 +56,7 @@ class AoAEffectsMixIn(AdvancedSpringMixIn, AircraftParamsMixIn):
         start_aoa = self.critical_aoa_start
         end_aoa = self.critical_aoa_max
         aoa = telem_data.AoA or 0
-        tas = telem_data.TAS or 0
+        tas = telem_data.IAS or 0
         avg_aoa = self.smoother.get_average("crit_aoa", aoa, sample_size=8)
         import telemffb.utils as utils
 
@@ -76,7 +76,7 @@ class AoAEffectsMixIn(AdvancedSpringMixIn, AircraftParamsMixIn):
         Telemetry:
             Read:    AoA      - float (degrees); angle of attack; positive = nose up;
                                  magnitude drives force, sign sets direction (0° or 180°)
-                     TAS      - float (m/s, ≥ 0); true airspeed; speed_factor scales
+                     IAS      - float (m/s, ≥ 0); indicated airspeed; speed_factor scales
                                  from 0 at minspeed to 1.0 at maxspeed
                      ACisFBW  - bool; True suppresses effect for fly-by-wire aircraft
             Written: aoa_pull (float, 0.0–max_aoa_cf_force; force magnitude sent to effect)
@@ -90,7 +90,7 @@ class AoAEffectsMixIn(AdvancedSpringMixIn, AircraftParamsMixIn):
             return
 
         aoa = telem_data.AoA or 0
-        tas = telem_data.TAS or 0
+        tas = telem_data.IAS or 0  # the minspeed..maxspeed band is indicated airspeed
         local_stall_aoa = getattr(self, 'stall_aoa', 0)
 
         if aoa:

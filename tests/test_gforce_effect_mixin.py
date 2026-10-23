@@ -88,7 +88,7 @@ class TestGForceEffectAllocation(BaseTelemetryEffectTestCase):
                 .set("FFBType", "joystick")
                 .set("G", 3.0)
                 .set("AccBody", [0, 3.0, 0])
-                .set("TAS", 10.0)
+                .set("TAS", 10.0).set("IAS", 10.0)
                 .build()
             )
 
@@ -116,7 +116,7 @@ class TestGForceEffectAllocation(BaseTelemetryEffectTestCase):
             .set("FFBType", "joystick")
             .set("G", 3.0)
             .set("AccBody", [0, 3.0, 0])
-            .set("TAS", 10.0)
+            .set("TAS", 10.0).set("IAS", 10.0)
             .build()
         )
 
@@ -177,7 +177,7 @@ class TestGForceEffectAllocation(BaseTelemetryEffectTestCase):
             .set("FFBType", "joystick")
             .set("G", 3.0)
             .set("AccBody", [0, 3.0, 0])
-            .set("TAS", 10.0)
+            .set("TAS", 10.0).set("IAS", 10.0)
             .build()
         )
 

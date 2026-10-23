@@ -127,9 +127,10 @@ class HelicopterEffectsMixIn(AdvancedSpringMixIn):
         else:
             self.effects.dispose("etlX", "etlY")
 
-        if tas >= self.overspeed_shake_start and self.overspeed_effect_enable:
+        ias = telem_data.IAS or 0  # the overspeed limit is an indicated speed
+        if ias >= self.overspeed_shake_start and self.overspeed_effect_enable:
             shake = self.overspeed_shake_intensity * utils.non_linear_scaling(
-                tas, self.overspeed_shake_start, self.overspeed_shake_start + 15, curvature=0.7
+                ias, self.overspeed_shake_start, self.overspeed_shake_start + 15, curvature=0.7
             )
             shake = utils.clamp(shake, 0.0, 1.0)
             self.effects["overspeedY"].periodic(self.overspeed_shake_frequency, shake, 0).start()

@@ -101,6 +101,7 @@ class BMSManager(TelemParserBase):
         # Flight data
         self.acceleration_Gs: List[float] = [0, 0, 0]
         self.airspeed_kias: float = 0.0
+        self.airspeed_true: float = 0.0  # m/s
         self.airspeed_mach: float = 0.0
         self.alpha_deg: float = 0.0
         self.altitude_agl: Optional[float] = None  # only with a valid radar altitude
@@ -255,6 +256,7 @@ class BMSManager(TelemParserBase):
 
         # Flight parameters
         self.airspeed_kias = data.kias
+        self.airspeed_true = data.vt * ft_to_m  # vt is ft/s
         self.airspeed_mach = data.mach
         
         # G-forces - BMS provides normal G in flight data
@@ -326,8 +328,8 @@ class BMSManager(TelemParserBase):
         self.telem_data["AircraftType"] = "JetAircraft"
         
         # Flight parameters - match aircraft_base field names
-        self.telem_data['TAS'] = self.airspeed_kias * knots_to_ms  # Convert to m/s
-        self.telem_data['IAS'] = self.airspeed_kias * knots_to_ms  # aircraft_base uses same for both
+        self.telem_data['TAS'] = self.airspeed_true
+        self.telem_data['IAS'] = self.airspeed_kias * knots_to_ms
         self.telem_data['Mach'] = self.airspeed_mach
         if self.altitude_agl is not None:
             self.telem_data['AGL'] = self.altitude_agl

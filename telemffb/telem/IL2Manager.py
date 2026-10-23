@@ -261,7 +261,6 @@ class IL2TelemParser(TelemParserBase):
         self.telem_data["src"] = self.src
         if self.ac_name != "":
             self.telem_data["N"] = self.ac_name
-        self.telem_data['TAS'] = self.state.indicated_air_speed_metres_second
         self.telem_data['IAS'] = self.state.indicated_air_speed_metres_second
         self.telem_data['AGL'] = self.state.above_ground_level_metres
         self.telem_data['EngineRPM'] = self.state.rpm

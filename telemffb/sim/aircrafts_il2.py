@@ -293,7 +293,7 @@ class Aircraft(AircraftBase):
         # (runway_rumble_enabled), which IL-2 profiles never carry, so the
         # toggle has to be translated along with the intensity - without
         # it the base disposed every frame and IL-2 rumble never played.
-        if telem_data.TAS > 1.0 and telem_data.AGL < 10.0 and (telem_data.Gear or 0) >= 1:
+        if (telem_data.IAS or 0) > 1.0 and telem_data.AGL < 10.0 and (telem_data.Gear or 0) >= 1:
             self.runway_rumble_enabled = True          # the IL-2 toggle passed above
             self.runway_rumble_intensity = self.il2_runway_rumble_intensity
             super().ac_update_runway_rumble(telem_data)

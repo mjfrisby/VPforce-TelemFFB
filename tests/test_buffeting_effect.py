@@ -47,9 +47,9 @@ class TestBuffetingEffect(BaseTelemetryEffectTestCase):
     def test_msfs_thresholds_from_stall_aoa(self):
         inst = self._inst(msfs=True)
         # StallAoA 16: onset 8 (clean). Below onset: no effect.
-        assert self._mag(inst, self._telem(AoA=7.9, TAS=60, StallAoA=16.0)) is None
+        assert self._mag(inst, self._telem(AoA=7.9, IAS=60, StallAoA=16.0)) is None
         # At the stall: full AoA ramp.
-        m = self._mag(inst, self._telem(AoA=16.0, TAS=60, StallAoA=16.0,
+        m = self._mag(inst, self._telem(AoA=16.0, IAS=60, StallAoA=16.0,
                                         Vs0=25.0, Vs1=30.0))
         assert m == pytest.approx(0.2 * min((60 / 30.0) ** 2, 1.5), abs=1e-6)
 
@@ -57,27 +57,27 @@ class TestBuffetingEffect(BaseTelemetryEffectTestCase):
         inst = self._inst(msfs=False)
         # WarnAlpha 12: band straddles the horn — onset 10.2 (85%), full at
         # 14.4 (120%). Below onset: nothing.
-        assert self._mag(inst, self._telem(AoA=10.1, TAS=30, WarnAlpha=12.0,
+        assert self._mag(inst, self._telem(AoA=10.1, IAS=30, WarnAlpha=12.0,
                                            Vs1=30.0)) is None
         # A light nibble is already present BEFORE the horn fires...
-        m = self._mag(inst, self._telem(AoA=11.5, TAS=30, WarnAlpha=12.0,
+        m = self._mag(inst, self._telem(AoA=11.5, IAS=30, WarnAlpha=12.0,
                                         Vs1=30.0))
         assert 0 < m < 0.2 * 0.45
         # ...and it is clearly building right AT the horn (~43% of peak).
-        m = self._mag(inst, self._telem(AoA=12.0, TAS=30, WarnAlpha=12.0,
+        m = self._mag(inst, self._telem(AoA=12.0, IAS=30, WarnAlpha=12.0,
                                         Vs1=30.0))
         assert m == pytest.approx(0.2 * (12.0 - 10.2) / (14.4 - 10.2), abs=1e-4)
         # Full magnitude at the estimated stall (120% of warn).
-        m = self._mag(inst, self._telem(AoA=14.4, TAS=30, WarnAlpha=12.0,
+        m = self._mag(inst, self._telem(AoA=14.4, IAS=30, WarnAlpha=12.0,
                                         Vs1=30.0))
         assert m == pytest.approx(0.2, abs=1e-4)
 
     def test_static_fallback_without_telemetry(self):
         inst = self._inst(msfs=False)
         # No WarnAlpha, no Vs1: class 10/15 thresholds + legacy 75 kt scale.
-        m = self._mag(inst, self._telem(AoA=15.0, TAS=75 * kt2ms))
+        m = self._mag(inst, self._telem(AoA=15.0, IAS=75 * kt2ms))
         assert m == pytest.approx(0.2, abs=1e-6)
-        m = self._mag(inst, self._telem(AoA=15.0, TAS=37.5 * kt2ms))
+        m = self._mag(inst, self._telem(AoA=15.0, IAS=37.5 * kt2ms))
         assert m == pytest.approx(0.1, abs=1e-3)
 
     # ---- q-relative airflow ----------------------------------------------
@@ -87,7 +87,7 @@ class TestBuffetingEffect(BaseTelemetryEffectTestCase):
         # the old fixed 0..75 kt scale gave it only 0.6.
         inst = self._inst(msfs=False)
         vs = 45 * kt2ms
-        m = self._mag(inst, self._telem(AoA=15.0, TAS=vs, WarnAlpha=12.0,
+        m = self._mag(inst, self._telem(AoA=15.0, IAS=vs, WarnAlpha=12.0,
                                         Vs1=vs))
         assert m == pytest.approx(0.2, abs=1e-6)
 
@@ -95,11 +95,11 @@ class TestBuffetingEffect(BaseTelemetryEffectTestCase):
         inst = self._inst(msfs=False)
         vs = 45 * kt2ms
         # 1.2x Vs: q-ratio 1.44 -> stronger than 1g stall.
-        m = self._mag(inst, self._telem(AoA=15.0, TAS=1.2 * vs, WarnAlpha=12.0,
+        m = self._mag(inst, self._telem(AoA=15.0, IAS=1.2 * vs, WarnAlpha=12.0,
                                         Vs1=vs))
         assert m == pytest.approx(0.2 * 1.44, abs=1e-4)
         # 2x Vs: q-ratio 4 capped at ACCEL_STALL_Q_CAP.
-        m = self._mag(inst, self._telem(AoA=15.0, TAS=2 * vs, WarnAlpha=12.0,
+        m = self._mag(inst, self._telem(AoA=15.0, IAS=2 * vs, WarnAlpha=12.0,
                                         Vs1=vs))
         assert m == pytest.approx(0.2 * BuffetingEffectMixIn.ACCEL_STALL_Q_CAP,
                                   abs=1e-6)
@@ -107,31 +107,31 @@ class TestBuffetingEffect(BaseTelemetryEffectTestCase):
     def test_flaps_blend_stall_reference(self):
         inst = self._inst(msfs=False)
         # Vs1 30, Vs0 24; full flaps -> vref 24, so TAS 24 is full q.
-        m = self._mag(inst, self._telem(AoA=15.0, TAS=24.0, WarnAlpha=12.0,
+        m = self._mag(inst, self._telem(AoA=15.0, IAS=24.0, WarnAlpha=12.0,
                                         Vs1=30.0, Vs0=24.0, Flaps=1.0))
         assert m == pytest.approx(0.2, abs=1e-6)
         # Clean at the same 24 m/s: (24/30)^2 = 0.64 of peak.
-        m = self._mag(inst, self._telem(AoA=15.0, TAS=24.0, WarnAlpha=12.0,
+        m = self._mag(inst, self._telem(AoA=15.0, IAS=24.0, WarnAlpha=12.0,
                                         Vs1=30.0, Vs0=24.0, Flaps=0.0))
         assert m == pytest.approx(0.2 * 0.64, abs=1e-4)
 
     def test_msfs_flaps_raise_onset_threshold(self):
         inst = self._inst(msfs=True)
         # StallAoA 16, full flaps: onset 16*(0.5+0.2)=11.2 — AoA 10 silent.
-        assert self._mag(inst, self._telem(AoA=10.0, TAS=60, StallAoA=16.0,
+        assert self._mag(inst, self._telem(AoA=10.0, IAS=60, StallAoA=16.0,
                                            Flaps=1.0)) is None
         # Clean, onset 8: same AoA buffets.
-        assert self._mag(inst, self._telem(AoA=10.0, TAS=60, StallAoA=16.0,
+        assert self._mag(inst, self._telem(AoA=10.0, IAS=60, StallAoA=16.0,
                                            Flaps=0.0)) is not None
 
     # ---- lifecycle -------------------------------------------------------
 
     def test_disable_disposes_running_effect(self):
         inst = self._inst(msfs=False)
-        assert self._mag(inst, self._telem(AoA=15.0, TAS=30, WarnAlpha=12.0,
+        assert self._mag(inst, self._telem(AoA=15.0, IAS=30, WarnAlpha=12.0,
                                            Vs1=30.0)) is not None
         inst.aoa_buffeting_enabled = False
-        inst.ac_update_buffeting(self._telem(AoA=15.0, TAS=30, WarnAlpha=12.0,
+        inst.ac_update_buffeting(self._telem(AoA=15.0, IAS=30, WarnAlpha=12.0,
                                              Vs1=30.0))
         assert self.mock_effects.get("buffeting") is None
 
@@ -146,7 +146,7 @@ class TestBuffetingEffect(BaseTelemetryEffectTestCase):
     def test_classic_style_is_unchanged(self):
         inst = self._inst(msfs=False)
         inst.stall_buffet_style = "Classic"
-        f, m = self._freq_mag(inst, self._telem(AoA=14.4, TAS=30,
+        f, m = self._freq_mag(inst, self._telem(AoA=14.4, IAS=30,
                                                 WarnAlpha=12.0, Vs1=30.0))
         assert f == inst.aoa_buffet_freq
         assert m == pytest.approx(0.2, abs=1e-4)
@@ -160,7 +160,7 @@ class TestBuffetingEffect(BaseTelemetryEffectTestCase):
         inst.DYN_ENV_PERIOD = (0.0, 1e-6)
         inst.DYN_ENV_TAU = 1e-9
 
-        telem = self._telem(AoA=14.4, TAS=30, WarnAlpha=12.0, Vs1=30.0)
+        telem = self._telem(AoA=14.4, IAS=30, WarnAlpha=12.0, Vs1=30.0)
         base = 0.2  # estimator magnitude at full ramp, own stall speed
         mags, freqs = [], []
         for _ in range(60):
@@ -187,7 +187,7 @@ class TestBuffetingEffect(BaseTelemetryEffectTestCase):
         assert all(f == pytest.approx(f_deep) for f in freqs)
 
         # Shallow depth -> higher frequency (light onset nibble).
-        onset_telem = self._telem(AoA=10.5, TAS=30, WarnAlpha=12.0, Vs1=30.0)
+        onset_telem = self._telem(AoA=10.5, IAS=30, WarnAlpha=12.0, Vs1=30.0)
         f_shallow, _ = self._freq_mag(inst, onset_telem)
         assert f_shallow > f_deep
         assert f_shallow <= inst.aoa_buffet_freq + inst.DYN_FREQ_ONSET_DELTA
@@ -209,7 +209,7 @@ class TestBuffetingEffect(BaseTelemetryEffectTestCase):
         for ffb, want in (("pedals", 90), ("collective", 0)):
             inst = self._inst(msfs=False)
             inst.stall_buffet_style = "Dynamic"
-            telem = self._telem(AoA=14.4, TAS=30, WarnAlpha=12.0, Vs1=30.0,
+            telem = self._telem(AoA=14.4, IAS=30, WarnAlpha=12.0, Vs1=30.0,
                                 FFBType=ffb)
             inst._telem_data = telem
             inst.ac_update_buffeting(telem)
@@ -217,7 +217,7 @@ class TestBuffetingEffect(BaseTelemetryEffectTestCase):
         # Joysticks keep the random-direction walk.
         inst = self._inst(msfs=False)
         inst.stall_buffet_style = "Dynamic"
-        telem = self._telem(AoA=14.4, TAS=30, WarnAlpha=12.0, Vs1=30.0)
+        telem = self._telem(AoA=14.4, IAS=30, WarnAlpha=12.0, Vs1=30.0)
         inst._telem_data = telem
         inst.ac_update_buffeting(telem)
         assert (self.mock_effects["buffeting"]._periodic[2]
@@ -225,8 +225,8 @@ class TestBuffetingEffect(BaseTelemetryEffectTestCase):
 
     def test_on_ground_disposes(self):
         inst = self._inst(msfs=False)
-        assert self._mag(inst, self._telem(AoA=15.0, TAS=30, WarnAlpha=12.0,
+        assert self._mag(inst, self._telem(AoA=15.0, IAS=30, WarnAlpha=12.0,
                                            Vs1=30.0)) is not None
-        inst.ac_update_buffeting(self._telem(AoA=15.0, TAS=30, WarnAlpha=12.0,
+        inst.ac_update_buffeting(self._telem(AoA=15.0, IAS=30, WarnAlpha=12.0,
                                              Vs1=30.0, WeightOnWheels=[1, 1, 1]))
         assert self.mock_effects.get("buffeting") is None

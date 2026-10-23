@@ -45,6 +45,7 @@ class TestGForceOffsetCenterUnits(BaseTelemetryEffectTestCase):
             "G": gs,
             "AccBody": [0.0, 0.0, 0.0],
             "TAS": 50.0,
+            "IAS": 50.0,
             "WeightOnWheels": [0],
         })
         instance._telem_data = telem

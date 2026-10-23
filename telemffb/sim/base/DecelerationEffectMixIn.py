@@ -33,7 +33,7 @@ class DecelerationEffectMixIn(AircraftEffectUtilsBase):
         Telemetry:
             Read: WeightOnWheels    - List[float] (compression 0.0–1.0); summed; selects
                                       airborne vs ground mode
-                  TAS               - float (m/s, ≥ 0); effect suppressed when zero
+                  IAS               - float (m/s, ≥ 0); effect suppressed when zero
                   AccBody[2]        - float (g); net longitudinal acceleration, forward
                                       positive, every sim
                   Speedbrake        - float (0.0–1.0); scales the airborne force where
@@ -62,7 +62,7 @@ class DecelerationEffectMixIn(AircraftEffectUtilsBase):
         if abs(delta_y) > 3:  # If the per-frame rate of change is greater than 3 Gs, we have likely crashed and telemetry is violently spiking.. do not play effect:
             return
 
-        if not (telem_data.TAS or 0):
+        if not (telem_data.IAS or 0):
             self.effects.dispose("decel")
             return
         avg_y_gs = self.smoother.get_average("y_gs", y_gs, sample_size=8)
