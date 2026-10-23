@@ -82,8 +82,8 @@ class HelicopterEffectsMixIn(AdvancedSpringMixIn):
                                     UH-60L WoW logic (tailwheel always positive)
                   TAS            - float (m/s, ≥ 0); true airspeed; compared against
                                     etl_start/stop_speed and overspeed_shake_start
-                  WeightOnWheels - List[float] ([nose/left, left/right, right/tail],
-                                    compression 0.0–1.0); sum > 0 suppresses effect
+                  WeightOnWheels - List[float] ([center, left, right], 0.0–1.0);
+                                    sum > 0 suppresses effect
             Read: RotorRPM - Union[float, List[float]] (RPM); list max taken;
                              used to compute etl_shake_frequency
         """
@@ -94,7 +94,7 @@ class HelicopterEffectsMixIn(AdvancedSpringMixIn):
         if mod == "UH-60L":
             # UH60 always shows positive value for tailwheel
             wow_list = telem_data.WeightOnWheels or [0, 0, 0]
-            WoW = wow_list[0] + wow_list[2]
+            WoW = wow_list[1] + wow_list[2]
 
         rotor = telem_data.RotorRPM or 0
         if isinstance(rotor, list):
@@ -244,8 +244,8 @@ class HelicopterEffectsMixIn(AdvancedSpringMixIn):
             decides it; None reads ``ForceTrimSW`` from the telemetry.
 
         Telemetry:
-            Read:    WeightOnWheels - List[float] ([nose/left, left/right, right/tail],
-                                      compression 0.0–1.0); summed; informational only —
+            Read:    WeightOnWheels - List[float] ([center, left, right], 0.0–1.0);
+                                      summed; informational only —
                                       does not currently gate the effect
                      ForceTrimSW    - bool; cockpit force-trim switch state, read when
                                       ft_active is None; when False the spring follows

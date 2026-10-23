@@ -454,19 +454,23 @@ class BaseTelemetryData:
     # -- Weight on wheels / ground state --
 
     WeightOnWheels: Optional[List[float]]
-    """Weight-on-wheels sensor values per landing gear contact point.  
-    DCS: gear position sensors — [left, nose, right] 0 or 1.  
-    MSFS: CONTACT POINT COMPRESSION (0-2) — [nose, left, right] as float.  
-    IL2: landing_gear_pressure — [left, nose, right].  
-    BMS: estimated from gear pos & on_ground — [left, nose, right].  
+    """Load on the wheels, [centerline, left, right], 0.0 to about 1.0 each.  
+    The centerline slot is the nose wheel or the tail wheel.  
+    MSFS: CONTACT POINT COMPRESSION 0..2 (center, left, right).  
+    XPLANE: each side's share of the aircraft weight, from tire_vertical_force_n_mtr;
+    the three sum to about 1 at rest.  
+    DCS: strut compression draw arguments 1, 4, 6.  
+    IL2: LGEARS_PRESS reordered; 0 once the gear is retracted.  
+    BMS: [1, 1, 1] on the ground with the gear down, else [0, 0, 0].  
     """
 
     SimOnGround: Optional[int]
-    """Whether the aircraft is on the ground.  
-    DCS: calculated from weight-on-wheels in TelemFFB.lua — 0 or 1.  
-    MSFS: SIM ON GROUND SimVar — 0 or 1.  
-    BMS: on_ground from FlightData — 0 or 1.  
-    IL2: derived from gear pressure.  
+    """1 when any wheel is on the ground, else 0.  
+    MSFS: SIM ON GROUND.  
+    XPLANE: onground_any.  
+    DCS: any strut compressed.  
+    IL2: any gear pressure.  
+    BMS: the ONGROUND light bit.  
     """
 
     SurfaceType: Optional[str]

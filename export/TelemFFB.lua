@@ -310,7 +310,7 @@ local f_telemFFB = {
 
           local AB = string.format("%.2f~%.2f", LoGetAircraftDrawArgumentValue(28), LoGetAircraftDrawArgumentValue(29))
 
-          local WoW = string.format("%.2f~%.2f~%.2f", LeftGear, NoseGear, RightGear)
+          local WoW = string.format("%.2f~%.2f~%.2f", NoseGear, LeftGear, RightGear)  -- [centerline, left, right]
           local tot_wow = tonumber(string.format("%2f",LeftGear+NoseGear+RightGear))
           local on_ground = tot_wow > 0.00
 
@@ -494,7 +494,7 @@ local f_telemFFB = {
             local LeftGear = LoGetAircraftDrawArgumentValue(104)
             local NoseGear = LoGetAircraftDrawArgumentValue(104)
             local RightGear = LoGetAircraftDrawArgumentValue(104)
-            WoW = string.format("%.2f~%.2f~%.2f", LeftGear, NoseGear, RightGear)
+            WoW = string.format("%.2f~%.2f~%.2f", NoseGear, LeftGear, RightGear)  -- [centerline, left, right]
             tot_wow = tonumber(string.format("%2f",LeftGear+NoseGear+RightGear))
             on_ground = tot_wow > 0
 
@@ -546,7 +546,7 @@ local f_telemFFB = {
               local LeftGear = LoGetAircraftDrawArgumentValue(101) + LoGetAircraftDrawArgumentValue(102)
               local NoseGear = 0
               local RightGear = LoGetAircraftDrawArgumentValue(103) + LoGetAircraftDrawArgumentValue(104)
-              WoW = string.format("%.2f~%.2f~%.2f", LeftGear, NoseGear, RightGear)
+              WoW = string.format("%.2f~%.2f~%.2f", NoseGear, LeftGear, RightGear)  -- [centerline, left, right]
               tot_wow = tonumber(string.format("%2f",LeftGear+NoseGear+RightGear))
               on_ground = tot_wow > 0.00
               local oh6payload = LoGetPayloadInfo()

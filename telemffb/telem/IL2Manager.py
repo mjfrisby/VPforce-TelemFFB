@@ -272,17 +272,23 @@ class IL2TelemParser(TelemParserBase):
         self.telem_data["EnginePCT"] = self.rpm_pcts
 
         # self.telem_data['Manifold'] = list(self.state.intake_manifold_pressure_pa)
-        self.telem_data['Gear'] = max(self.state.landing_gear_position, default=0.0)
+        gear = max(self.state.landing_gear_position, default=0.0)
+        self.telem_data['Gear'] = gear
 
-        # Reorder gear to match DCS for function re-use.
+        # LGEARS_PRESS arrives [left, right, centerline]; the canonical order is
+        # [centerline, left, right].  Some aircraft keep reporting pressure after
+        # the gear is retracted, so a retracted gear reads as no weight on wheels.
         pressure = self.state.landing_gear_pressure
         try:
-            pressure_list = [pressure[i] for i in (0, 2, 1)]
+            pressure_list = [pressure[i] for i in (2, 0, 1)]
         except IndexError:
             pressure_list = list(pressure)
+        if gear < 0.1:
+            pressure_list = [0.0] * len(pressure_list)
 
         self.telem_data['T'] = self.state.tick
         self.telem_data['WeightOnWheels'] = pressure_list
+        self.telem_data['SimOnGround'] = 1 if max(pressure_list, default=0.0) > 0 else 0
         self.telem_data['G'] = self.state.acceleration_Gs[1]
         self.telem_data['BuffetFrequency'] = self.state.stall_buffet_frequency
         self.telem_data['BuffetAmplitude'] = self.state.stall_buffet_amplitude * 10  # multiply by factor of 10 to make usable in 0-1.0 range
