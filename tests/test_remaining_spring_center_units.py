@@ -311,7 +311,7 @@ class TestDcsSpringCenterUnits(BaseTelemetryEffectTestCase):
 
     def test_pedal_trim_converts_only_at_condition_boundary(self, monkeypatch):
         instance, telem = self._instance("pedals")
-        telem.controlsurfaces_rudder_right = -0.4
+        telem.RudderDeflPct = -0.4
         self.mock_device.get_input().set_axis(x=0.1)
         instance.dcs_send_commands = MagicMock()
 

@@ -143,10 +143,7 @@ class BuffetingEffectMixIn(AircraftEffectUtilsBase):
         aoa = telem_data.AoA or 0
         tas = telem_data.TAS or 0
 
-        flaps = telem_data.Flaps or 0
-        if isinstance(flaps, list):
-            flaps = utils.average(flaps)
-        flaps = utils.clamp(flaps, 0.0, 1.0)
+        flaps = utils.clamp(telem_data.Flaps or 0, 0.0, 1.0)
 
         # ---- AoA thresholds ------------------------------------------------
         if telem_data.StallAoA:

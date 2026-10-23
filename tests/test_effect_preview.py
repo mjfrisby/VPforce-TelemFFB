@@ -2217,7 +2217,7 @@ class TestGearMotionPreview(BaseTelemetryEffectTestCase):
         assert motion.started
         assert motion._periodic[1] == pytest.approx(0.5)
         assert 'gearbuffet' not in self.mock_effects
-        assert 0.0 < ac._telem_data['gear_value'] < 1.0
+        assert 0.0 < ac._telem_data['Gear'] < 1.0
 
     def test_no_clunk_before_the_endpoint(self):
         ac = self._aircraft(aircrafts_dcs.Aircraft)

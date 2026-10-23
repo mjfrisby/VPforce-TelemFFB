@@ -354,9 +354,7 @@ class BMSManager(TelemParserBase):
         self.telem_data['FuelFlow'] = self.fuel_flow + self.fuel_flow2
 
         # Landing gear - match aircraft_base format
-        self.telem_data['Gear'] = self.gear_positions  # For MSFS compatibility
-        self.telem_data['GearPos'] = self.gear_positions  # For DCS compatibility
-        self.telem_data['gear_value'] = max(self.gear_positions)  # Single value version
+        self.telem_data['Gear'] = max(self.gear_positions)
         self.telem_data['WeightOnWheels'] = self.weight_on_wheels
         self.telem_data['SimOnGround'] = 1 if self.on_ground else 0
         self.telem_data['BumpIntensity'] = self.bump_intensity
@@ -367,11 +365,8 @@ class BMSManager(TelemParserBase):
         self.telem_data['AccBody'] = [0.0, self.acceleration_Gs[1] - 1.0, 0.0]
         
         # Control surfaces - match aircraft_base field names
-        self.telem_data['Flaps'] = [self.flaps_position]  # List format for compatibility
-        self.telem_data['flaps_value'] = self.flaps_position  # Single value format
-        self.telem_data['Speedbrakes'] = [self.speedbrake_position]
-        self.telem_data['SpeedbrakePos'] = [self.speedbrake_position]
-        self.telem_data['speedbrakes_value'] = self.speedbrake_position
+        self.telem_data['Flaps'] = self.flaps_position
+        self.telem_data['Speedbrake'] = self.speedbrake_position
         
         # Weapons and consumables - match aircraft_base expectations
         self.telem_data['ChaffCount'] = self.chaff_count
@@ -389,7 +384,7 @@ class BMSManager(TelemParserBase):
         self.telem_data["Collisions"] = self.collision_counter
         
         # Additional fields for aircraft_base compatibility
-        self.telem_data["RetractableGear"] = [1, 1, 1]  # F-16 has retractable gear
+        self.telem_data["RetractableGear"] = 1
         self.telem_data["VerticalSpeed"] = 0.0  # Not available in basic BMS telemetry
         # self.telem_data["StallAoA"] = 25.0  # F-16 approximate stall AoA
         # self.telem_data["DesignSpeed"] = [250.0, 150.0, 180.0]  # Approximate F-16 speeds (vc, vs0, vs1)

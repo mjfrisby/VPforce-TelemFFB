@@ -545,12 +545,10 @@ GEAR_MOTION = PreviewSpec(
     rows=('gear_motion_intensity',),
     method='ac_update_landing_gear',
     kind='ramp',
-    # gear_value swept up -> down keeps the motion effect alive (it plays
-    # while the value keeps changing) and lands exactly on 1.0, where the
-    # clunk fires.  IAS = 0 keeps the gear-down buffet out of the picture.
-    fields={'*': {'gear_value': (0.0, 1.0), 'IAS': 0.0},
-            'MSFS': {'RetractableGear': 1, 'Gear': lambda ac, p: [p]},
-            'XPLANE': {'RetractableGear': 1, 'Gear': lambda ac, p: [p]}},
+    # Gear swept up -> down keeps the motion effect alive (it plays while
+    # the value keeps changing) and lands exactly on 1.0, where the clunk
+    # fires.  IAS = 0 keeps the gear-down buffet out of the picture.
+    fields={'*': {'Gear': (0.0, 1.0), 'RetractableGear': 1, 'IAS': 0.0}},
 )
 
 _PROP_RPM_SWEEP = ('engine_rumble_lowrpm', 'engine_rumble_highrpm')
@@ -696,10 +694,8 @@ GEAR_BUFFET = PreviewSpec(
     # Gear down at the top of the profile's buffet speed band = full
     # intensity.  X-Plane derives the band from the aircraft's Vle, so
     # the frame supplies one and the speed to match.
-    fields={'*': {'gear_value': 1.0, 'IAS': Attr('gear_buffet_speed_high')},
-            'MSFS': {'RetractableGear': 1, 'Gear': [1.0]},
-            'XPLANE': {'RetractableGear': 1, 'Gear': [1.0],
-                       'Vle': _XP_VLE, 'IAS': 0.9 * _XP_VLE * 1.3}},
+    fields={'*': {'Gear': 1.0, 'RetractableGear': 1, 'IAS': Attr('gear_buffet_speed_high')},
+            'XPLANE': {'Vle': _XP_VLE, 'IAS': 0.9 * _XP_VLE * 1.3}},
     duration=HOLD_SECONDS,
     tail=0.0,
     sims=('DCS', 'MSFS', 'XPLANE', 'BMS'),
@@ -713,7 +709,7 @@ SPEEDBRAKE_BUFFET = PreviewSpec(
     kind='hold',
     # Fully deployed at 100 m/s: the shared buffet helper scales speed
     # over a fixed 0..100 m/s range, so that is its full-scale point.
-    fields={'*': {'SpeedbrakePos': 1.0, 'IAS': 100.0}},
+    fields={'*': {'Speedbrake': 1.0, 'IAS': 100.0}},
     duration=HOLD_SECONDS,
     tail=0.0,
     sims=('DCS', 'XPLANE', 'BMS'),
@@ -752,7 +748,7 @@ SPEEDBRAKE_MOTION = PreviewSpec(
     rows=('speedbrake_motion_intensity',),
     method='ac_update_speed_brakes',
     kind='ramp',
-    fields={'*': {'SpeedbrakePos': (0.0, 1.0), 'IAS': 0.0}},   # IAS 0: no buffet
+    fields={'*': {'Speedbrake': (0.0, 1.0), 'IAS': 0.0}},   # IAS 0: no buffet
     sims=('DCS', 'XPLANE', 'BMS'),
 )
 
@@ -1159,7 +1155,7 @@ DECELERATION = PreviewSpec(
     # a braking run on the ground: longitudinal G builds to the profile's
     # max over 1.5 s, holds a second, releases over 1.5 s.  The effect
     # smooths over 8 frames, so the push lags the stimulus slightly.
-    fields={'*': {'WeightOnWheels': [1.0, 1.0, 1.0], 'TAS': 30.0, 'speedbrakes_value': 0.0,
+    fields={'*': {'WeightOnWheels': [1.0, 1.0, 1.0], 'TAS': 30.0, 'Speedbrake': 0.0,
                   'AccBody': lambda ac, p: [0.0, 0.0, -_decel_g(ac, p)]}},
     schedule=((1.5, 0.0, 1.0), (1.0, 1.0, 1.0), (1.5, 1.0, 0.0)),
     tail=0.3,
@@ -1468,7 +1464,7 @@ IL2_RUNWAY_RUMBLE = PreviewSpec(
     kind='hold',
     # the IL-2 wrapper gates on rolling, near the ground, gear down, then
     # translates its own toggle and intensity onto the base effect
-    fields={'IL2': {'TAS': 15.0, 'AGL': 1.0, 'GearPos': [1.0, 1.0, 1.0],
+    fields={'IL2': {'TAS': 15.0, 'AGL': 1.0, 'Gear': 1.0,
                     'WeightOnWheels': Jitter(center=0.5, amplitude=0.4, size=3)}},
     duration=4.0,
     constant_force=True,

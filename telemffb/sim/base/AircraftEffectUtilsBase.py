@@ -469,8 +469,8 @@ class AircraftEffectUtilsBase(object):
             # Some IL-2 aircraft report non-zero gear pressure (WeightOnWheels) while airborne
             # after retraction (sim bug). Use gear extraction state as the authoritative gate:
             # if all gear are fully retracted, treat as airborne regardless of pressure.
-            gear_state = telem_data.GearPos
-            if gear_state and max(gear_state) < 0.1:
+            gear = telem_data.Gear
+            if gear is not None and gear < 0.1:
                 return False
         return bool(sum(telem_data.WeightOnWheels or [0]))
 

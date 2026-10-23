@@ -1266,10 +1266,8 @@ local f_telemFFB = {
               65,135,136,137,146,148,149,150,152,152,153,154,156,157,158,160,166,183,213,214,215,216,217,220,222,223,
               224,225,226,227,230,232,233,235,241,242,242,244,245,245,247,248,265,266,267,298,299
             }
-            local lr = mech.controlsurfaces.rudder.left
-            local rr = mech.controlsurfaces.rudder.right
-            local ar = (lr + rr) / 2
-            mech["controlsurfaces"]["rudder"]["right"] = ar
+            -- twin rudders: the canonical deflection is their average
+            local rudder_avg = (mech.controlsurfaces.rudder.left + mech.controlsurfaces.rudder.right) / 2
 
             local launch_bar = LoGetAircraftDrawArgumentValue(85)
             local tail_hook = LoGetAircraftDrawArgumentValue(25)
@@ -1277,11 +1275,12 @@ local f_telemFFB = {
             local fuel_boom = LoGetAircraftDrawArgumentValue(22)
 
             stringToSend = string.format(
-                            "LaunchBar=%.2f;TailHook=%.2f;WingFold=%.2f;FuelBoom=%.2f",
+                            "LaunchBar=%.2f;TailHook=%.2f;WingFold=%.2f;FuelBoom=%.2f;RudderDeflPct=%.3f",
                             launch_bar,
                             tail_hook,
                             wing_fold,
-                            fuel_boom
+                            fuel_boom,
+                            rudder_avg
                             )
 
           elseif string.find(obj.Name, "F-16", 0, true) then
@@ -1509,7 +1508,17 @@ local f_telemFFB = {
             {"Chaff", "%s", CM.chaff},
             {"PayloadInfo", "%s", PayloadInfo},
             {"Mach", "%.4f", M_number},
-            {"MechInfo", "%s", JSON:encode(mech):gsub("\n", "")},
+            -- LoGetMechInfo under the canonical names: single-surface aircraft
+            -- report their elevator and rudder in the right slot; the one wheel
+            -- brake value is sent for both sides
+            {"Gear", "%.3f", mech.gear.value},
+            {"Flaps", "%.3f", mech.flaps.value},
+            {"Speedbrake", "%.3f", mech.speedbrakes.value},
+            {"Canopy", "%.3f", mech.canopy.value},
+            {"Brakes", "%s", string.format("%.3f~%.3f", mech.wheelbrakes.value, mech.wheelbrakes.value)},
+            {"ElevDeflPct", "%.3f", mech.controlsurfaces.elevator.right},
+            {"AileronDeflPctLR", "%s", string.format("%.3f~%.3f", mech.controlsurfaces.eleron.left, mech.controlsurfaces.eleron.right)},
+            {"RudderDeflPct", "%.3f", mech.controlsurfaces.rudder.right},
             {"Afterburner", "%s", AB},
             {"DynamicPressure", "%.3f", DynamicPressure},
             {"AirDensity", "%.3f", AirDensity},

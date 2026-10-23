@@ -216,16 +216,15 @@ class TestTelemetryRows:
     def test_position_keys_signed_per_axis_not_per_suffix(self, panel):
         """"...Pos" is not a signed suffix. The control axes run -1..1
         about a neutral, but CollectivePos runs 0..1 ("unlike the other
-        control axes" - BaseTelemetryData), as do GearPos and NozzlePos,
-        so a blanket pattern would sign three fields that never go
-        negative. They are listed individually instead."""
+        control axes" - BaseTelemetryData), as does NozzlePos, so a
+        blanket pattern would sign fields that never go negative. They
+        are listed individually instead."""
         panel.update_telemetry({'ElevPos': 0.5, 'CollectivePos': 0.5,
-                                'GearPos': 1.0, 'NozzlePos': 0.25})
+                                'NozzlePos': 0.25})
         keys = panel.telemetry_keys()
         values = panel._telem_model.column_values(_VALUE_COL)
         assert values[keys.index('ElevPos')] == '+0.500'
         assert values[keys.index('CollectivePos')] == '0.500'
-        assert values[keys.index('GearPos')] == '1.000'
         assert values[keys.index('NozzlePos')] == '0.250'
 
     def test_sticky_learn_stays_signed_after_first_negative(self, panel):

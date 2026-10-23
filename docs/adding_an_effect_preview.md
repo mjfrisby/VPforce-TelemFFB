@@ -154,7 +154,7 @@ Afterburner, stick shaker, overspeed, gear buffet. A constant frame at the effec
 **full-scale point** for `HOLD_SECONDS` (5 s), `tail=0.0`.
 
 ```python
-fields={'*': {'gear_value': 1.0, 'IAS': Attr('gear_buffet_speed_high')}}
+fields={'*': {'Gear': 1.0, 'RetractableGear': 1, 'IAS': Attr('gear_buffet_speed_high')}}
 ```
 
 Find the full-scale point in the code: the value at which the effect's own scaling reaches 1.0
@@ -343,8 +343,8 @@ model selected. Then the commit message says so.
   every frame; in a test, monkeypatch `utils.sine_point_in_time` to advance per call.
 - **Zero is silence for many effects** — jet rumble at 0% RPM, spoilers at 0 deployment
   *dispose* their slots. Start a sweep at idle, not the floor.
-- **Fields are per sim only for a key one sim carries.** `Gear` and `RetractableGear` on
-  MSFS/X-Plane where DCS reads `gear_value`. A field
+- **Fields are per sim only for a key one sim carries.** X-Plane's `Vle` for the gear
+  buffet band, or its `BladeSlap`. A field
   the effect reads through a `'*'` entry that references a DCS-only attribute will raise on
   MSFS — key it to the sims that have it.
 - **Pass the waveform by keyword.** `periodic(freq, mag, dir, effect_type=EFFECT_SQUARE)`. The

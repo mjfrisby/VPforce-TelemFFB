@@ -34,7 +34,6 @@
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 #
  
-import json
 import logging
 import math
 import random
@@ -208,15 +207,6 @@ class Aircraft(AircraftBase, DCSCommands):
         cpx, cpy = self._get_device_CP_XY()
         telem_data.CP_XY = f"{cpx}, {cpy}"
 
-        try:
-            j = json.loads(telem_data.MechInfo)
-            out = utils.flatten_dict(j, "", "_")
-            for k, v in out.items():
-                telem_data[k] = v
-            del telem_data.MechInfo
-        except:
-            pass
-
         if not self.damage_enable_cmd_sent and self.damage_effect_enabled:
             self.dcs_send_commands([f"enableGetDamage({int(self.damage_effect_enabled)})"])
             logging.info(f"Sending <enableGetDamage({int(self.damage_effect_enabled)}) to DCS")
@@ -353,7 +343,7 @@ class Aircraft(AircraftBase, DCSCommands):
         x, y = self._get_device_axes()
         telem_data.X = x
 
-        pedal_pos = -(telem_data.controlsurfaces_rudder_right or 0)
+        pedal_pos = -(telem_data.RudderDeflPct or 0)
         # trim signal needs to be slow to avoid positive feedback
         lp_x = LPFs.get("x", 5)
         # estimate trim from real stick position and virtual stick position

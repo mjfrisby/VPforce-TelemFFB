@@ -36,7 +36,7 @@ class DecelerationEffectMixIn(AircraftEffectUtilsBase):
                   TAS               - float (m/s, ≥ 0); effect suppressed when zero
                   AccBody[2]        - float (g); net longitudinal acceleration, forward
                                       positive, every sim
-                  speedbrakes_value - float (0.0–1.0); scales the airborne force where
+                  Speedbrake        - float (0.0–1.0); scales the airborne force where
                                       the sim reports it
             Written: decel_g_smooth (float, g; 8-sample smoothed decel G)
         """
@@ -80,7 +80,7 @@ class DecelerationEffectMixIn(AircraftEffectUtilsBase):
             avg_y_gs = utils.clamp(abs(avg_y_gs) * self.decel_scale_factor, 0, 1)
             if not wow:
                 # airborne, the push follows the speedbrake where the sim reports one
-                sb = telem_data.get("speedbrakes_value")
+                sb = telem_data.get("Speedbrake")
                 if sb is not None:
                     avg_y_gs = avg_y_gs * sb
             logging.debug(f"y_gs = {y_gs} avg_y_gs = {avg_y_gs}")

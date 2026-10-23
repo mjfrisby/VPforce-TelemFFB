@@ -272,7 +272,7 @@ class IL2TelemParser(TelemParserBase):
         self.telem_data["EnginePCT"] = self.rpm_pcts
 
         # self.telem_data['Manifold'] = list(self.state.intake_manifold_pressure_pa)
-        self.telem_data['GearPos'] = list(self.state.landing_gear_position)
+        self.telem_data['Gear'] = max(self.state.landing_gear_position, default=0.0)
 
         # Reorder gear to match DCS for function re-use.
         pressure = self.state.landing_gear_pressure
@@ -287,7 +287,7 @@ class IL2TelemParser(TelemParserBase):
         self.telem_data['BuffetFrequency'] = self.state.stall_buffet_frequency
         self.telem_data['BuffetAmplitude'] = self.state.stall_buffet_amplitude * 10  # multiply by factor of 10 to make usable in 0-1.0 range
         self.telem_data['Flaps'] = self.state.flaps_position
-        self.telem_data['Speedbrakes'] = self.state.air_brake_position
+        self.telem_data['Speedbrake'] = self.state.air_brake_position
         self.telem_data["GunData"] = self.gun_data
         self.telem_data['GunDict'] = self.gun_data_dict
         self.telem_data["GunFireData"] = json.dumps(self.gunfire_dict)

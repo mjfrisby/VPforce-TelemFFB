@@ -94,18 +94,12 @@ class MotionEffectsMixIn(AircraftEffectUtilsBase):
         """Play motion haptic when flap position changes.
 
         Telemetry:
-            Read: Flaps       - Union[float, List[float]] (0.0–1.0); flap deployment;
-                                 list max taken; primary source
-                  flaps_value - float (0.0–1.0); fallback when Flaps is None
+            Read: Flaps - float (0.0–1.0); flap deployment
         """
         flapspos = telem_data.Flaps
         if flapspos is None:
-            flapspos = telem_data.flaps_value
-        if flapspos is None:
             return
 
-        if isinstance(flapspos, list):
-            flapspos = max(flapspos)
         if self.anything_has_changed("Flaps", flapspos, delta_ms=100) and self.flaps_motion_intensity > 0 and self.flaps_motion_effect_enabled:
             logging.debug(f"Flaps Pos: {flapspos}")
             direction = 90 if self.is_pedals() else 0
@@ -187,12 +181,9 @@ class MotionEffectsMixIn(AircraftEffectUtilsBase):
         """Play motion haptic when canopy position changes.
 
         Telemetry:
-            Read: Canopy       - float (0.0=closed, 1.0=open); canopy deployment; primary source
-                  canopy_value - float (0.0–1.0); fallback when Canopy is None
+            Read: Canopy - float (0.0=closed, 1.0=open); canopy position
         """
         canopypos = telem_data.Canopy
-        if canopypos is None:
-            canopypos = telem_data.canopy_value
         if canopypos is None:
             return
         if self.anything_has_changed("Canopy", canopypos, delta_ms=100) and self.canopy_motion_intensity > 0 and self.canopy_motion_effect_enabled:
@@ -208,30 +199,17 @@ class MotionEffectsMixIn(AircraftEffectUtilsBase):
         """Play gear motion haptic and gear-down buffet.
 
         Telemetry:
-            Read: gear_value      - float (0.0=up, 1.0=down); primary gear position
-                  GearPos         - float (0.0–1.0); fallback when gear_value is None
-            Read (MSFS/XPLANE): RetractableGear - Union[bool, int, List] (0 or 1); if False/0
-                                                   skips motion (fixed gear aircraft)
-                                Gear            - List[float] (0.0–1.0 per gear); MSFS/XP gear
-                                                   deployment list; max taken
-            Read: IAS             - float (m/s, ≥ 0); indicated airspeed for buffet scaling;
+            Read: Gear            - float (0.0=up, 1.0=down); gear extension
+                  RetractableGear - int (0 or 1); 0 skips the effect (fixed gear); absent
+                                     means unknown and the effect runs
+                  IAS             - float (m/s, ≥ 0); indicated airspeed for buffet scaling;
                                      primary airspeed source
                   TAS             - float (m/s, ≥ 0); true airspeed; fallback when IAS is None
             Read (XPLANE): Vle   - float (m/s); max gear-extended speed; sets gear buffet
                                     speed thresholds (low = 0.9 × Vle, high = 1.17 × Vle)
         """
-        gearpos = telem_data.gear_value if telem_data.gear_value is not None else telem_data.GearPos
-        if isinstance(gearpos, list):
-            gearpos = max(gearpos)
-
-        if self._sim_is_msfs() or self._sim_is_xplane():
-            retracts = telem_data.RetractableGear or 0
-            if isinstance(retracts, list):
-                retracts = max(retracts)
-            if (self.gear_motion_intensity > 0) and (retracts):
-                gearpos = max(telem_data.get("Gear", 0))
-
-        if gearpos is None:
+        gearpos = telem_data.Gear
+        if gearpos is None or telem_data.get("RetractableGear") == 0:
             return
 
         airspd = telem_data.IAS if telem_data.IAS is not None else telem_data.TAS
@@ -244,7 +222,7 @@ class MotionEffectsMixIn(AircraftEffectUtilsBase):
 
         rumble_freq = self.gear_buffet_freq
 
-        if self.anything_has_changed("gear_value", gearpos, 50) and self.gear_motion_intensity > 0 and self.gear_motion_effect_enabled:
+        if self.anything_has_changed("Gear", gearpos, 50) and self.gear_motion_intensity > 0 and self.gear_motion_effect_enabled:
             logging.debug(f"Landing Gear Pos: {gearpos}")
             self.effects["gearmovement"].periodic(150, self.gear_motion_intensity, 0, effect_type=EFFECT_SQUARE).start()
             self.effects["gearmovement2"].periodic(150, self.gear_motion_intensity, 90, effect_type=EFFECT_SQUARE, phase=120).start()
@@ -267,8 +245,7 @@ class MotionEffectsMixIn(AircraftEffectUtilsBase):
 
         Telemetry:
             Read: AircraftClass    - str; skips effect entirely for 'Helicopter'
-                  SpeedbrakePos    - float (0.0–1.0); speedbrake deployment; primary source
-                  speedbrakes_value - float (0.0–1.0); fallback when SpeedbrakePos is None
+                  Speedbrake       - float (0.0–1.0); speedbrake deployment
                   IAS              - float (m/s, ≥ 0); indicated airspeed for buffet scaling;
                                       primary airspeed source
                   TAS              - float (m/s, ≥ 0); true airspeed; fallback when IAS is None
@@ -277,17 +254,14 @@ class MotionEffectsMixIn(AircraftEffectUtilsBase):
             return
 
         spd_thresh = self.speedbrake_speed_thresh
-        spdbrk = telem_data.SpeedbrakePos
-        if spdbrk is None:
-            spdbrk = telem_data.speedbrakes_value
-
+        spdbrk = telem_data.Speedbrake
         if spdbrk is None:
             return
 
         airspd = telem_data.IAS if telem_data.IAS is not None else telem_data.TAS
         if airspd is None:
             return
-        if self.anything_has_changed("speedbrakes_value", spdbrk, 50) and self.speedbrake_motion_intensity > 0 and self.speedbrake_motion_effect_enabled:
+        if self.anything_has_changed("Speedbrake", spdbrk, 50) and self.speedbrake_motion_intensity > 0 and self.speedbrake_motion_effect_enabled:
             logging.debug(f"Speedbrake Pos: {spdbrk}")
             direction = 90 if self.is_pedals() else 0
             self.effects["speedbrakemovement"].periodic(180, self.speedbrake_motion_intensity, direction, effect_type=EFFECT_SQUARE).start()
@@ -301,12 +275,12 @@ class MotionEffectsMixIn(AircraftEffectUtilsBase):
             'effect_name': 'speedbrake',
             'threshold_speed': spd_thresh,
             'threshold_value': 0.1,
-            'deployment_key': 'speedbrakes_value',
+            'deployment_key': 'Speedbrake',
             'directions': [utils.RandomDirectionModulator],
             'require_airborne': False
         }
         temp_telem = dict(self._telem_data)
-        temp_telem['speedbrakes_value'] = spdbrk
+        temp_telem['Speedbrake'] = spdbrk
         temp_telem['TAS'] = airspd
         self._create_buffeting_effect(temp_telem, config)
 
@@ -315,8 +289,8 @@ class MotionEffectsMixIn(AircraftEffectUtilsBase):
 
         Telemetry:
             Read: AircraftClass - str; skips effect entirely for 'Helicopter'
-                  Spoilers      - Union[float, List[float]] (0.0–1.0); spoiler deployment;
-                                   list-averaged; effect suppressed when 0 or None
+                  Spoilers      - float (0.0–1.0); spoiler deployment; effect suppressed
+                                   when 0 or None
                   IAS           - float (m/s, ≥ 0); indicated airspeed; primary airspeed source
                   TAS           - float (m/s, ≥ 0); true airspeed; fallback when IAS is None;
                                    drives tas_intensity scaling relative to spoiler speed thresholds
@@ -337,8 +311,6 @@ class MotionEffectsMixIn(AircraftEffectUtilsBase):
         if spoiler == 0 or spoiler == None:
             self.effects.dispose("spoilermovement", "spoilermovement2")
             return
-        if isinstance(spoiler, list):
-            spoiler = sum(spoiler) / len(spoiler)
 
         if self.spoiler_motion_intensity > 0 and self.spoiler_motion_intensity > 0 and self.spoiler_motion_effect_enabled:
             if self.anything_has_changed("Spoilers", spoiler, delta_ms=50):

@@ -423,13 +423,11 @@ class MsfsXpFlightControlsMixIn(MsfsXpSteeringFrictionMixIn, MsfsXpFBWFlightCont
               to match existing code behaviour).
 
         Telemetry:
-            Read:    RudderDefl - float (degrees); rudder surface deflection; negated for XPLANE
+            Read:    RudderDefl - float (degrees); rudder surface deflection
             Written: SideSlip   - float (degrees); computed side-slip angle
                      AoA        - float (degrees, typically negative nose-up); computed AoA
         """
         rudder_angle = telem_data.RudderDefl * rad
-        if self._sim_is_xplane():
-            rudder_angle = -rudder_angle
 
         slip_angle = atan2(incidence_vec.x, incidence_vec.z)
         telem_data.SideSlip = slip_angle * deg

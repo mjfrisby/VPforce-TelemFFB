@@ -495,25 +495,12 @@ class BaseTelemetryData:
 
     # -- Landing gear --
 
-    gear_value: Optional[Union[float, List[float]]]
-    """Gear deployment scalar (max of all gear positions).  
-    BMS: max(gear_positions) — 0.0 to 1.0.  
-    Also set by MSFS: GEAR <> POSITION via SimConnect "Gear" array.  
-    """
-
-    GearPos: Optional[Union[float, List[float]]]
-    """Gear positions per strut.  
-    DCS: LoGetAircraftDrawArgumentValue(1/4/6) — [nose, left, right] normalized 0-1.  
-    MSFS: GEAR <> POSITION (LEFT, RIGHT) — [left, right] percent.  
-    IL2: landing_gear_position — list per strut.  
-    BMS: [NoseGearPos, LeftGearPos, RightGearPos] — 0.0 to 1.0.  
-    """
-
-    RetractableGear: Optional[List[float]]
-    """Whether each gear strut is retractable.  
-    MSFS: IS GEAR RETRACTABLE SimVar — list of bool per strut.  
-    BMS: hardcoded [1, 1, 1].  
-    DCS/IL2: not available.  
+    RetractableGear: Optional[int]
+    """1 when the gear retracts, 0 when it is fixed.  
+    MSFS: IS GEAR RETRACTABLE.  
+    XPLANE: acf_gear_retract.  
+    BMS: 1.  
+    DCS, IL2: not available.  
     """
 
     IsTaildragger: Optional[bool]
@@ -523,58 +510,48 @@ class BaseTelemetryData:
     Used by MsfsXpNosewheelShimmyMixIn to skip shimmy for taildraggers.  
     """
 
-    Gear: Optional[Union[float, List[float]]]
-    """Gear positions (may be scalar max or per-strut list).  
-    MSFS: GEAR <> POSITION SimVar — via sc_overrides in some profiles.  
-    See also GearPos for per-strut values.  
+    Gear: Optional[float]
+    """Gear extension, 0.0 up to 1.0 down.  
+    MSFS: GEAR TOTAL PCT EXTENDED.  
+    XPLANE: the most extended leg of deploy_ratio.  
+    DCS: LoGetMechInfo gear.value.  
+    IL2: the most extended leg of LGEARS_STATE.  
+    BMS: the most extended leg.  
     """
 
     # -- Flaps / spoilers / aero surfaces --
 
-    Flaps: Optional[Union[float, List[float]]]
-    """Flap positions.  
-    DCS: LoGetAircraftDrawArgumentValue(9/10) — [left, right] normalized 0-1.  
-    MSFS: TRAILING EDGE FLAPS PERCENT (LEFT, RIGHT) — [left, right] percent.  
-    IL2: flaps_position — scalar normalized.  
-    BMS: [flaps_position] — list with single normalized value.  
+    Flaps: Optional[float]
+    """Flap deployment, 0.0 to 1.0.  
+    MSFS: TRAILING EDGE FLAPS LEFT PERCENT.  
+    XPLANE: flap_system_deploy_ratio.  
+    DCS: LoGetMechInfo flaps.value, or the handler's cockpit argument.  
+    IL2: FLAPS.  
+    BMS: tefPos.  
     """
 
-    Spoilers: Optional[Union[float, List[float]]]
-    """Spoiler positions.  
-    MSFS: SPOILERS POSITION (LEFT, RIGHT) — [left, right] percent.  
-    DCS: aircraft-specific draw arguments.  
+    Spoilers: Optional[float]
+    """Spoiler deployment, 0.0 to 1.0.  
+    MSFS: SPOILERS LEFT POSITION.  
+    DCS: the F-14 handler (DLC).  
+    Other sims: not available.  
     """
 
-    speedbrakes_value: Optional[float]
-    """Speedbrake deployment.  
-    DCS: LoGetAircraftDrawArgumentValue (aircraft-specific arg) — normalized 0-1.  
-    BMS: speedbrake_position — normalized 0-1.  
-    """
-
-    Speedbrakes: Optional[Union[float, List[float]]]
-    """Speedbrake position.  
-    MSFS: SPOILERS POSITION SimVar — via sc_overrides.  
-    """
-
-    SpeedbrakePos: Optional[Union[float, List[float]]]
-    """Speedbrake handle position.  
-    MSFS: SPOILERS HANDLE POSITION SimVar — via sc_overrides.  
-    """
-
-    canopy_value: Optional[float]
-    """Canopy open position.  
-    Not consistently available across sims.  
+    Speedbrake: Optional[float]
+    """Speedbrake deployment, 0.0 to 1.0.  
+    DCS: LoGetMechInfo speedbrakes.value.  
+    IL2: AIR_BRAKES.  
+    BMS: speedBrake.  
+    MSFS, XPLANE: not available.  
     """
 
     Canopy: Optional[float]
-    """Canopy open position.  
-    MSFS: CANOPY OPEN SimVar — via sc_overrides (0-1).  
-    """
-
-    flaps_value: Optional[float]
-    """Flap deployment scalar.  
-    BMS: flaps_position — normalized 0-1.  
-    Some aircraft compute this from Flaps list.  
+    """Canopy position, 0.0 closed to 1.0 open.  
+    MSFS: CANOPY OPEN.  
+    XPLANE: canopy_open_ratio.  
+    DCS: LoGetMechInfo canopy.value, or the handler's cockpit argument (the C-130J
+    reports its doors here).  
+    IL2, BMS: not available.  
     """
 
     TailHook: Optional[float]
@@ -685,13 +662,17 @@ class BaseTelemetryData:
     # -- Rudder --
 
     RudderDefl: Optional[float]
-    """Rudder deflection angle.  
-    MSFS: RUDDER DEFLECTION SimVar — degrees.  
+    """Rudder deflection in degrees, the MSFS sign.  
+    MSFS: RUDDER DEFLECTION.  
+    XPLANE: ldruddef, negated by the plugin to the MSFS sign.  
     """
 
     RudderDeflPct: Optional[float]
-    """Rudder deflection as percentage of max travel.  
-    MSFS: RUDDER DEFLECTION PCT SimVar — percent (-1.0 to 1.0).  
+    """Rudder deflection as a fraction of full travel, -1.0 to 1.0.  
+    MSFS: RUDDER DEFLECTION PCT.  
+    DCS: LoGetMechInfo controlsurfaces.rudder.right (single-rudder aircraft report
+    there); the F/A-18C handler sends the average of both ruddervators.  
+    Used for pedal trim following on DCS and autopilot following on MSFS.  
     """
 
     RudderPos: Optional[float]
@@ -988,8 +969,9 @@ class BaseTelemetryData:
     # -- Brakes / steering --
 
     Brakes: Optional[Union[List[float], Tuple[float, ...]]]
-    """Brake positions [left, right].  
-    MSFS: BRAKE LEFT/RIGHT POSITION SimVars — [left, right] 0-1.  
+    """Brake positions [left, right], 0-1.  
+    MSFS: BRAKE LEFT/RIGHT POSITION.  
+    DCS: LoGetMechInfo wheelbrakes.value, one value sent for both.  
     Other sims: not available.  
     """
 
@@ -1487,20 +1469,6 @@ class BaseTelemetryData:
     """
 
     # -- Damage / mechanics (sim-specific) --
-
-    MechInfo: Optional[str]
-    """DCS mechanical info JSON blob.  
-    DCS: LoGetMechInfo() — serialized JSON string.  
-    Flattened into individual telem_data keys (e.g. "Engine_left_damage")  
-    then deleted from telem_data after processing in aircrafts_dcs.py.  
-    """
-
-    controlsurfaces_rudder_right: Optional[float]
-    """Rudder deflection, right (single-tail aircraft report the rudder here).  
-    DCS: MechInfo controlsurfaces.rudder.right, flattened — −1..1.  
-    Absent on a frame whose MechInfo failed to parse.  
-    Used for pedal trim following in aircrafts_dcs.py.  
-    """
 
     # -- Performance / frame timing (injected by TelemManager) --
     # These are computed by TelemManager._update_frame_timing(), not by sims.

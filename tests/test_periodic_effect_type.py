@@ -58,7 +58,7 @@ class TestFixedCallSitesRenderTheirWaveform(BaseTelemetryEffectTestCase):
         ac = aircrafts_dcs.Aircraft('t')
         ac.gear_motion_effect_enabled = True
         ac.gear_motion_intensity = 0.2
-        self._frames(ac, ac.ac_update_landing_gear, 'gear_value', [0.0, 0.5], IAS=0.0)
+        self._frames(ac, ac.ac_update_landing_gear, 'Gear', [0.0, 0.5], IAS=0.0)
         assert self.mock_effects['gearmovement']._periodic[3] == {'effect_type': EFFECT_SQUARE}
         assert self.mock_effects['gearmovement2']._periodic[3] == {'effect_type': EFFECT_SQUARE, 'phase': 120}
 
@@ -66,7 +66,7 @@ class TestFixedCallSitesRenderTheirWaveform(BaseTelemetryEffectTestCase):
         ac = aircrafts_dcs.Aircraft('t')
         ac.gear_buffet_effect_enabled = True
         ac.gear_buffet_intensity = 0.2
-        self._frames(ac, ac.ac_update_landing_gear, 'gear_value', [1.0], IAS=ac.gear_buffet_speed_high)
+        self._frames(ac, ac.ac_update_landing_gear, 'Gear', [1.0], IAS=ac.gear_buffet_speed_high)
         assert self.mock_effects['gearbuffet']._periodic[3] == {'effect_type': EFFECT_SINE}
 
     def test_tailhook_motion_is_sawtooth_up(self):
