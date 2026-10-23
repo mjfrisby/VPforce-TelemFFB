@@ -37,6 +37,8 @@ __all__ = [
     "convert_legacy_userconfig",
     "migrate_il2_korea_userconfig",
     "migrate_axis_control_userconfig",
+    "migrate_engine_speed_elements",
+    "migrate_engine_speed_userconfig",
     "USERCONFIG_FILENAME",
     "PREVIOUS_USERCONFIG_FILENAMES",
     "USERCONFIG_ROOT_TAG",
@@ -621,6 +623,7 @@ def load_custom_userconfig(new_path=""):
         G.userconfig_rootpath = os.path.basename(new_path)
         G.userconfig_path = new_path
 
+    migrate_engine_speed_userconfig(G.userconfig_path)
     xmlutils.update_vars(
         G.device_type,
         _userconfig_path=G.userconfig_path,
@@ -727,6 +730,72 @@ def migrate_il2_korea_userconfig(userconfig_path, defaults_path) -> bool:
 
 AXIS_CONTROL_ROW_TAGS = ("models", "classSettings", "simSettings")
 DEVICE_ROLES = ("joystick", "pedals", "collective", "trimwheel")
+
+
+def migrate_engine_speed_elements(elements) -> int:
+    """Rename the override rows among ``elements`` that use the retired
+    engine-speed names.  ``EngPCT`` is ``EnginePCT`` on every sim.  ``EngRPM``
+    is ``EngineRPM``, except on MSFS, where it carried the engine's percent of
+    maximum and becomes ``EnginePCT``: such a row declared in "Percent Over
+    100" delivered a 0..1 fraction where percent is expected, so an ``L:``
+    variable has its scale multiplied by 100 (SimConnect does not convert
+    those) and a SimVar is requested in percent instead.  Neither old name is
+    valid any longer, so the pass needs no record of having run.  Returns the
+    number of rows changed.
+    """
+    changed = 0
+    for e in elements:
+        if e.tag != "sc_overrides":
+            continue
+        base, sep, idx = (e.findtext("name") or "").strip().partition(":")
+        if base not in ("EngRPM", "EngPCT"):
+            continue
+        var = (e.findtext("var") or "").strip()
+        sim = (e.findtext("sim") or "").strip()
+        msfs = sim == "MSFS" or (not sim and "/" not in var)
+        if base == "EngRPM" and not msfs:
+            e.find("name").text = "EngineRPM" + sep + idx
+            changed += 1
+            continue
+        e.find("name").text = "EnginePCT" + sep + idx
+        unit = e.find("sc_unit")
+        if base == "EngRPM" and unit is not None and (unit.text or "").strip().lower() == "percent over 100":
+            if var.upper().startswith("L:"):
+                scale = e.find("scale")
+                raw = (scale.text or "").strip() if scale is not None else ""
+                try:
+                    factor = float(raw) if raw else 1.0
+                except ValueError:
+                    factor = None  # an expression: left for the user, logged below
+                if factor is None:
+                    logging.warning(f"engine-speed migration: row {e.findtext('model') or e.findtext('class')!r} "
+                                    f"keeps its expression scale {raw!r}; it delivers a 0..1 fraction")
+                else:
+                    if scale is None:
+                        scale = ET.SubElement(e, "scale")
+                    scale.text = f"{factor * 100:g}"
+            else:
+                unit.text = "percent"
+        changed += 1
+    return changed
+
+
+def migrate_engine_speed_userconfig(userconfig_path) -> bool:
+    """Run :func:`migrate_engine_speed_elements` over a config file.  Returns
+    True when a row was renamed and the file written."""
+    if not os.path.isfile(userconfig_path):
+        return False
+    tree = xmlutils.try_parse(userconfig_path)
+    if tree is None:
+        logging.error(f"engine-speed migration: failed to parse {userconfig_path}")
+        return False
+    changed = migrate_engine_speed_elements(list(tree.getroot()))
+    if not changed:
+        return False
+    with FileLock(userconfig_path):
+        consolidate_sort_and_write(tree, userconfig_path)
+    logging.info(f"engine-speed migration: {changed} override rows renamed")
+    return True
 
 
 def migrate_axis_control_userconfig(userconfig_path) -> bool:

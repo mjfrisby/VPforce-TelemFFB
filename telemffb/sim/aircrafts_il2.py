@@ -624,7 +624,7 @@ class Aircraft(AircraftBase):
 class PropellerAircraft(Aircraft):
     """Generic Class for Prop/WW2 aircraft"""
 
-    engine_max_rpm = 2700                           # Assume engine RPM of 2700 at 'EngRPM' = 1.00 for aircraft not exporting 'ActualRPM' in lua script
+    engine_max_rpm = 2700  # redline the prop rumble assumes when only EnginePCT is available
     max_aoa_cf_force : float = 0.2 # CF force sent to device at %stall_aoa
 
     # run on every telemetry frame

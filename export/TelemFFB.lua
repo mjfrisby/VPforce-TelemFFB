@@ -827,7 +827,7 @@ local f_telemFFB = {
             -- P-51D sends to TelemFFB
             stringToSend =
               string.format(
-              "PanShake=%s;GreenLight=%.1f;MP-WEP=%.2f~%.2f;ActualRPM=%s",
+              "PanShake=%s;GreenLight=%.1f;MP-WEP=%.2f~%.2f;EngineRPM=%s",
               PanelShake,
               LandingGearGreenLight,
               Manifold_Pressure,
@@ -859,7 +859,7 @@ local f_telemFFB = {
             -- FW-190D9 sends to TelemFFB
             stringToSend =
               string.format(
-              "PanShake=%s;MP-MW=%.2f~%.2f;ActualRPM=%s",
+              "PanShake=%s;MP-MW=%.2f~%.2f;EngineRPM=%s",
               PanelShake,
               Manifold_Pressure,
               MW,
@@ -889,7 +889,7 @@ local f_telemFFB = {
             -- FW-190D9 sends to TelemFFB
             stringToSend =
               string.format(
-              "PanShake=%s;MP-MW=%.2f~%.2f;ActualRPM=%s",
+              "PanShake=%s;MP-MW=%.2f~%.2f;EngineRPM=%s",
               PanelShake,
               Manifold_Pressure,
               MW,
@@ -918,7 +918,7 @@ local f_telemFFB = {
             -- Bf-109K-4 sends to TelemFFB
             stringToSend =
               string.format(
-              "PanelShake=%s;MP-MW=%.2f~%.2f;ActualRPM=%s",
+              "PanelShake=%s;MP-MW=%.2f~%.2f;EngineRPM=%s",
               PanelShake,
               Manifold_Pressure,
               MW,
@@ -948,7 +948,7 @@ local f_telemFFB = {
             -- SPITFIRE sends to TelemFFB
             stringToSend =
               string.format(
-              "PanShake=%s;ActualRPM=%s",
+              "PanShake=%s;EngineRPM=%s",
               PanelShake,
               actualRPM
               )
@@ -969,7 +969,7 @@ local f_telemFFB = {
             -- P47 sends to TelemFFB
             stringToSend =
               string.format(
-              "ActualRPM=%s",
+              "EngineRPM=%s",
               actualRPM
               )
 
@@ -986,7 +986,7 @@ local f_telemFFB = {
             }
             stringToSend =
               string.format(
-              "ActualRPM=%s",
+              "EngineRPM=%s",
               actualRPM
             )
 
@@ -1004,7 +1004,7 @@ local f_telemFFB = {
             -- Mosquito sends to TelemFFB
             stringToSend =
               string.format(
-              "ActualRPM=%s",
+              "EngineRPM=%s",
               actualRPM
             )
 
@@ -1023,7 +1023,7 @@ local f_telemFFB = {
             }
             stringToSend =
               string.format(
-              "ActualRPM=%s;WingFold=%2f;TailHook=%2f",
+              "EngineRPM=%s;WingFold=%2f;TailHook=%2f",
               actualRPM,
               wing_fold,
               tail_hook
@@ -1484,7 +1484,7 @@ local f_telemFFB = {
             {"N", "%s", obj.Name},
             {"src", "%s", "DCS"},
             {"SelfData", "%s", myselfData},
-            {"EngRPM", "%s", engineRPM},
+            {"EnginePCT", "%s", engineRPM},
             {"HydSys", "%s", hydraulicPressure},
             {"HydPress", "%s", hydraulicPressureSim},
             {"AccBody", "%s", AccBody},
@@ -1560,7 +1560,7 @@ local f_telemFFB = {
           stringToSend = stringToSend .. ";" .. table.concat(formattedValues, ";")
           
           -- Common variables
-          -- stringToSend = string.format("T=%.3f;N=%s;SelfData=%s;%s;EngRPM=%s;ACCs=%s;Gun=%s;Wind=%s;VlctVectors=%s;altASL=%.2f;altAgl=%.2f;AoA=%.2f;IAS=%.2f;TAS=%.2f;WeightOnWheels=%s;Flares=%s;Chaff=%s;PayloadInfo=%s;Mach=%.4f;MechInfo=%s;Afterburner=%s",               
+          -- stringToSend = string.format("T=%.3f;N=%s;SelfData=%s;%s;EngineRPM=%s;ACCs=%s;Gun=%s;Wind=%s;VlctVectors=%s;altASL=%.2f;altAgl=%.2f;AoA=%.2f;IAS=%.2f;TAS=%.2f;WeightOnWheels=%s;Flares=%s;Chaff=%s;PayloadInfo=%s;Mach=%.4f;MechInfo=%s;Afterburner=%s",               
           --   t,
           --   obj.Name,
           --   myselfData,

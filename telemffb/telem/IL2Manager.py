@@ -264,12 +264,12 @@ class IL2TelemParser(TelemParserBase):
         self.telem_data['TAS'] = self.state.indicated_air_speed_metres_second
         self.telem_data['IAS'] = self.state.indicated_air_speed_metres_second
         self.telem_data['AGL'] = self.state.above_ground_level_metres
-        self.telem_data['RPM'] = self.state.rpm
+        self.telem_data['EngineRPM'] = self.state.rpm
         self.telem_data["MaxRPM"] = self.engine_maxrpm
         try:
             self.rpm_pcts = [(a / b) * 100 for a, b in zip(self.state.rpm, self.engine_maxrpm)]
         except: pass
-        self.telem_data["EngRPM"] = self.rpm_pcts
+        self.telem_data["EnginePCT"] = self.rpm_pcts
 
         # self.telem_data['Manifold'] = list(self.state.intake_manifold_pressure_pa)
         self.telem_data['GearPos'] = list(self.state.landing_gear_position)

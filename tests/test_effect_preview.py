@@ -657,11 +657,11 @@ class TestJetEngineRumblePreview(BaseTelemetryEffectTestCase):
         return ac
 
     @pytest.mark.parametrize("cls, sim, field", [
-        (aircrafts_dcs.Aircraft, 'DCS', 'EngRPM'),
-        (aircrafts_dcs.Aircraft, 'BMS', 'EngRPM'),
-        (aircrafts_msfs_xp.Aircraft, 'MSFS', 'EngRPM'),
-        (aircrafts_msfs_xp.Aircraft, 'XPLANE', 'EngPCT'),
-        (aircrafts_il2.Aircraft, 'IL2', 'EngRPM'),
+        (aircrafts_dcs.Aircraft, 'DCS', 'EnginePCT'),
+        (aircrafts_dcs.Aircraft, 'BMS', 'EnginePCT'),
+        (aircrafts_msfs_xp.Aircraft, 'MSFS', 'EnginePCT'),
+        (aircrafts_msfs_xp.Aircraft, 'XPLANE', 'EnginePCT'),
+        (aircrafts_il2.Aircraft, 'IL2', 'EnginePCT'),
     ])
     def test_sweeps_idle_to_full_power(self, cls, sim, field):
         ac = self._aircraft(cls)
@@ -717,10 +717,10 @@ class TestPropEngineRumblePreview(BaseTelemetryEffectTestCase):
         return ac
 
     @pytest.mark.parametrize("cls, sim, field", [
-        (aircrafts_dcs.Aircraft, 'DCS', 'ActualRPM'),
+        (aircrafts_dcs.Aircraft, 'DCS', 'PropRPM'),
         (aircrafts_msfs_xp.Aircraft, 'MSFS', 'PropRPM'),
         (aircrafts_msfs_xp.Aircraft, 'XPLANE', 'PropRPM'),
-        (aircrafts_il2.Aircraft, 'IL2', 'RPM'),
+        (aircrafts_il2.Aircraft, 'IL2', 'PropRPM'),
     ])
     def test_sweeps_the_profiles_rpm_range_on_each_sims_field(self, cls, sim, field):
         ac = self._aircraft(cls)

@@ -661,17 +661,8 @@ class Aircraft(AircraftBase, DCSCommands):
 class PropellerAircraft(Aircraft):
     """Generic Class for Prop/WW2 aircraft"""
 
-    engine_max_rpm = 2700                           # Assume engine RPM of 2700 at 'EngRPM' = 1.00 for aircraft not exporting 'ActualRPM' in lua script
+    engine_max_rpm = 2700  # redline assumed where the module's handler sends no EngineRPM; the prop rumble scales EnginePCT by it
     max_aoa_cf_force : float = 0.2 # CF force sent to device at %stall_aoa
-
-    def dcs_update_actual_rpm(self, telem_data: BaseTelemetryData):
-        if not "ActualRPM" in telem_data:
-            rpm = telem_data.EngRPM or 0
-            if isinstance(rpm, list):
-                rpm = [(x / 100) * self.engine_max_rpm for x in rpm]
-            else:
-                rpm = (rpm / 100) * self.engine_max_rpm
-            telem_data.ActualRPM = rpm # inject ActualRPM into telemetry
 
     # run on every telemetry frame
     @override
@@ -680,7 +671,6 @@ class PropellerAircraft(Aircraft):
         if telem_data.N is None:
             return
         telem_data.AircraftClass = "PropellerAircraft"   #inject aircraft class into telemetry
-        self.dcs_update_actual_rpm(telem_data)
 
         super().on_telemetry(telem_data)
 

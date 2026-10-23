@@ -39,29 +39,30 @@ class EngineRumbleMixIn(AircraftEffectUtilsBase):
         """Apply piston/propeller engine rumble based on RPM.
 
         Telemetry:
-            Read (MSFS/XPLANE): PropRPM   - Union[float, List[float]] (RPM, ≥ 0);
-                                             list max taken for multi-engine aircraft;
-                                             effect suppressed below 5 RPM
-            Read (DCS):         ActualRPM - Union[float, List[float]] (RPM, ≥ 0);
-                                             absolute RPM (not percentage)
-            Read (IL2):         RPM       - Union[float, List[float]] (RPM, ≥ 0)
+            Read: PropRPM - Union[float, List[float]] (RPM, ≥ 0); propeller speed where
+                            the sim reports it; list max taken; effect suppressed below 5 RPM
+                  EngineRPM  - Union[float, List[float]] (RPM, ≥ 0); engine shaft speed, read
+                            when PropRPM is absent
+                  EnginePCT  - Union[float, List[float]] (% of max, 0–100); scaled by the
+                            class's engine_max_rpm when neither RPM key is present
         """
         if not self.engine_prop_rumble_enabled:
             self.effects.dispose("prop_rpm0-1", "prop_rpm0-2", "prop_rpm1-1", "prop_rpm1-2")
             return
 
-        if self._sim_is('DCS'):
-            rpm = telem_data.ActualRPM or 0.0
-        elif self._sim_is('MSFS') or self._sim_is_xplane():
-            rpm = telem_data.PropRPM or 0.0
-        elif self._sim_is_il2():
-            rpm = telem_data.RPM or 0.0
-        else:
-            logging.warning("Unknown sim trying to play Engine Rumble effect")
-            rpm = 0.0
+        # propeller speed where the sim reports one, else engine shaft speed,
+        # else the engine's percent of max against the class's assumed redline
+        rpm = telem_data.get("PropRPM")
+        if rpm is None:
+            rpm = telem_data.get("EngineRPM")
+        if rpm is None:
+            pct = telem_data.get("EnginePCT") or 0.0
+            if isinstance(pct, list):
+                pct = max(pct) if pct else 0.0
+            rpm = pct / 100.0 * getattr(self, "engine_max_rpm", 2700)
 
-        if type(rpm) == list:
-            rpm = max(rpm)
+        if isinstance(rpm, list):
+            rpm = max(rpm) if rpm else 0.0
 
         if rpm < 5:
             self.effects.dispose("prop_rpm0-1", "prop_rpm0-2", "prop_rpm1-1", "prop_rpm1-2")
@@ -140,10 +141,8 @@ class EngineRumbleMixIn(AircraftEffectUtilsBase):
         """Apply jet engine rumble scaled by engine power.
 
         Telemetry:
-            Read (XPLANE): EngPCT - Union[float, List[float]] (%, 0–100); engine power
-                                     percentage; list max taken; effect suppressed at 0
-            Read (others): EngRPM - Union[float, List[float]] (% of max RPM, 0–100);
-                                     list max taken; used to scale frequency and intensity
+            Read: EnginePCT - Union[float, List[float]] (% of max, 0–100); list max taken;
+                           scales frequency and intensity; effect suppressed at 0
         """
         if not self.engine_jet_rumble_enabled or not self.jet_engine_rumble_intensity > 0:
             self.effects.dispose("je_rumble_1_1", "je_rumble_1_2", "je_rumble_2_1", "je_rumble_2_2")
@@ -156,10 +155,7 @@ class EngineRumbleMixIn(AircraftEffectUtilsBase):
         frequency2 = frequency + median_modulation
         precision = 2
         phase_offset = 120
-        if self._sim_is_xplane():
-            jet_eng_rpm = telem_data.EngPCT or 0
-        else:
-            jet_eng_rpm = telem_data.EngRPM or 0
+        jet_eng_rpm = telem_data.EnginePCT or 0
         if type(jet_eng_rpm) == list:
             jet_eng_rpm = max(jet_eng_rpm)
 

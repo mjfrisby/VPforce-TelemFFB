@@ -47,7 +47,7 @@ know exactly what the one method reads and what it needs to fire. Open the metho
 |---|---|
 | The enable toggle it checks (`if not self.x_enabled: dispose; return`) | That toggle is the spec's `effect_id`; the runner forces it on for the throwaway aircraft. |
 | Parent gates and mode switches (`il2_shake_master`, `il2_dynamic_gunfire_mode`) | Go in `force_attrs`. |
-| The telemetry fields it reads, **per sim** (`ActualRPM` on DCS, `PropRPM` on MSFS/X-Plane, `RPM` on IL-2) | Keyed per sim in `fields`. Check `_sim_is_*` branches. |
+| The telemetry fields it reads (`PropRPM`, with `EngineRPM` and `EnginePCT` as its fallbacks) | Named in `fields`; a key only one sim carries goes under that sim's entry. |
 | Extra arguments the live loop passes (`ac_calc_etl_effect(telem, blade_ct=...)`) | Go in `kwargs`. Without them the effect may fall back to a hard-coded guess. |
 | Whether it fires on **level** or on **change** (`anything_has_changed(...)`) | Decides hold vs ramp/edge (section 4). |
 | Gates that would silence it: on-ground checks, airspeed thresholds, `AircraftClass` checks | The frame must satisfy them. |
@@ -170,7 +170,7 @@ with this".
 
 ```python
 kind='ramp',
-fields={'DCS': {'ActualRPM': ('engine_rumble_lowrpm', 'engine_rumble_highrpm')}, ...},
+fields={'*': {'PropRPM': ('engine_rumble_lowrpm', 'engine_rumble_highrpm')}},
 duration=14.0, dwell=4.0, tail=0.0,      # 4 s low, 6 s sweep, 4 s high
 ```
 
@@ -343,8 +343,8 @@ model selected. Then the commit message says so.
   every frame; in a test, monkeypatch `utils.sine_point_in_time` to advance per call.
 - **Zero is silence for many effects** — jet rumble at 0% RPM, spoilers at 0 deployment
   *dispose* their slots. Start a sweep at idle, not the floor.
-- **Fields must be per sim when the effect reads per sim.** `EngRPM` everywhere and `EngPCT` on
-  X-Plane; `Gear` and `RetractableGear` on MSFS/X-Plane where DCS reads `gear_value`. A field
+- **Fields are per sim only for a key one sim carries.** `Gear` and `RetractableGear` on
+  MSFS/X-Plane where DCS reads `gear_value`. A field
   the effect reads through a `'*'` entry that references a DCS-only attribute will raise on
   MSFS — key it to the sims that have it.
 - **Pass the waveform by keyword.** `periodic(freq, mag, dir, effect_type=EFFECT_SQUARE)`. The

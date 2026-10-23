@@ -130,8 +130,8 @@ class PreviewSpec:
     played by sequencing the production pieces (MSFS droop: the term,
     then the applier).  ``fields`` is keyed by sim name with ``'*'`` for
     every sim; a sim's entries are merged over the ``'*'`` entries, which
-    is how one spec names ``EngRPM`` for most sims and ``EngPCT`` for
-    X-Plane.
+    is how a spec adds a key only one sim carries, such as X-Plane's
+    ``BladeSlap``.
     """
     effect_id: Optional[str]
     method: Any
@@ -533,8 +533,7 @@ JET_ENGINE_RUMBLE = PreviewSpec(
     # the range, so idle and full power are different feels: sweep from
     # idle to 100% with a dwell at each.  0% is silence (the effect
     # disposes), so the sweep starts at idle rather than the floor.
-    fields={'*': {'EngRPM': (JET_IDLE_PCT, 100)},
-            'XPLANE': {'EngPCT': (JET_IDLE_PCT, 100)}},
+    fields={'*': {'EnginePCT': (JET_IDLE_PCT, 100)}},
     duration=14.0,   # 4 s at idle, 6 s sweep, 4 s at full power
     dwell=4.0,
     tail=0.0,
@@ -567,12 +566,8 @@ PROP_ENGINE_RUMBLE = PreviewSpec(
     # so no single point represents it.  Sweep the profile's own range and
     # the whole taper is felt in one press - idle chunk, rising pitch,
     # settling to the cruise hum - dwelling at each end long enough to
-    # judge the two intensities the user tunes.  Each sim names its RPM
-    # field differently.
-    fields={'DCS': {'ActualRPM': _PROP_RPM_SWEEP},
-            'MSFS': {'PropRPM': _PROP_RPM_SWEEP},
-            'XPLANE': {'PropRPM': _PROP_RPM_SWEEP},
-            'IL2': {'RPM': _PROP_RPM_SWEEP}},
+    # judge the two intensities the user tunes.
+    fields={'*': {'PropRPM': _PROP_RPM_SWEEP}},
     duration=14.0,   # 4 s at Low RPM, 6 s sweep, 4 s at High RPM
     dwell=4.0,
     tail=0.0,
@@ -625,8 +620,7 @@ ETL = PreviewSpec(
     # wrong for the aircraft.
     fields={'*': {'TAS': ('etl_start_speed', 'etl_stop_speed'),
                   'WeightOnWheels': [0, 0, 0],
-                  'RotorRPM': ROTOR_RPM_NOMINAL},
-            'XPLANE': {'PropRPM': [ROTOR_RPM_NOMINAL]}},
+                  'RotorRPM': ROTOR_RPM_NOMINAL}},
     kwargs={'blade_ct': Attr('rotor_blade_count')},
     duration=5.0,    # a single pass up through the band
     tail=0.0,
@@ -684,8 +678,7 @@ OVERSPEED_SHAKE = PreviewSpec(
     # the onset speed (its own scaling), well clear of the ETL band.
     fields={'*': {'TAS': lambda ac, p: ac.overspeed_shake_start + 15.0,
                   'WeightOnWheels': [0, 0, 0],
-                  'RotorRPM': ROTOR_RPM_NOMINAL},
-            'XPLANE': {'PropRPM': [ROTOR_RPM_NOMINAL]}},
+                  'RotorRPM': ROTOR_RPM_NOMINAL}},
     kwargs={'blade_ct': Attr('rotor_blade_count')},
     duration=HOLD_SECONDS,
     tail=0.0,
@@ -1240,8 +1233,7 @@ ROTOR_RUMBLE = PreviewSpec(
     kind='hold',
     # frequency = NR / 45 x blade count, so the blade count is passed the
     # way the live loop passes it; a nonzero engine RPM is the other gate
-    fields={'*': {'RotorRPM': ROTOR_RPM_NOMINAL, 'EngRPM': 100},
-            'XPLANE': {'PropRPM': [ROTOR_RPM_NOMINAL], 'EngRPM': 100}},
+    fields={'*': {'RotorRPM': ROTOR_RPM_NOMINAL, 'EnginePCT': 100}},
     kwargs={'blade_ct': Attr('rotor_blade_count')},
     duration=HOLD_SECONDS,
     tail=0.0,
@@ -1294,7 +1286,7 @@ BLADE_SLAP = PreviewSpec(
                   'VerticalSpeed': _blade_slap_sink,
                   'RotorRPM': ROTOR_RPM_NOMINAL,
                   'G': 1.0},
-            'XPLANE': {'PropRPM': [ROTOR_RPM_NOMINAL], 'BladeSlap': 1.0}},
+            'XPLANE': {'BladeSlap': 1.0}},
     kwargs={'blade_ct': Attr('rotor_blade_count')},
     duration=HOLD_SECONDS,
     tail=0.0,

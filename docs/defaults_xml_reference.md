@@ -303,7 +303,7 @@ subscribes additional data a special class reads (the HPG, SAS, Taog and AW109 v
 class-safe by construction, since the class's own code defines the names. A row that replaces
 the source of a stock telemetry value for a generic effect belongs on the class only when the
 replacement variable and its scale are identical for every model in the class. FlyInside
-`EngRPM` passes that test; FlyInside `RotorRPM` fails it on scale, 3.95 on the B206 and 3.6 on
+`EnginePCT` passes that test; FlyInside `RotorRPM` fails it on scale, 3.95 on the B206 and 3.6 on
 the B47, and CowanSim `HydSwitch` fails it on name, `L:CSR66_Hyd_Switch` being an R66 variable.
 Those stay model rows, and a class that still depends on model rows for something its code
 reads stays in the wizard's `mandatory_clone_types`, which is why FlyInside and HPG still

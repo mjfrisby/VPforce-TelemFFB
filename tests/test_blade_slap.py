@@ -52,8 +52,7 @@ class TestBladeSlap(BaseTelemetryEffectTestCase):
 
     def test_native_signal_drives_effect_on_xplane(self):
         # level flight (heuristic would be ~0) but the sim says slap = 0.6.
-        # XP rotor speed comes from PropRPM.
-        inst, telem = self._make(xplane=True, BladeSlap=0.6, PropRPM=[300.0])
+        inst, telem = self._make(xplane=True, BladeSlap=0.6, RotorRPM=300.0)
         inst.ac_update_blade_slap(telem, blade_ct=2)
         assert telem["_blade_slap_src"] == "native"
         eff = self.mock_effects["blade_slap_y"]
@@ -68,14 +67,14 @@ class TestBladeSlap(BaseTelemetryEffectTestCase):
         # THE support scenario the toggle exists for: native says zero during
         # a heuristic-perfect descent profile -> the effect must stay silent,
         # not sneak in via the inferred path.
-        inst, telem = self._make(xplane=True, BladeSlap=0.0, PropRPM=[300.0],
+        inst, telem = self._make(xplane=True, BladeSlap=0.0, RotorRPM=300.0,
                                  VerticalSpeed=PEAK_DESCENT_VS)
         inst.ac_update_blade_slap(telem, blade_ct=2)
         assert telem["_blade_slap_src"] == "native"
         assert not self.mock_effects["blade_slap_y"].started
 
     def test_native_toggle_off_uses_heuristic_on_xplane(self):
-        inst, telem = self._make(xplane=True, BladeSlap=0.0, PropRPM=[300.0],
+        inst, telem = self._make(xplane=True, BladeSlap=0.0, RotorRPM=300.0,
                                  VerticalSpeed=PEAK_DESCENT_VS)
         inst.blade_slap_use_native = False
         inst.ac_update_blade_slap(telem, blade_ct=2)
@@ -158,14 +157,14 @@ class TestBladeSlap(BaseTelemetryEffectTestCase):
 
     def test_blade_count_frequency_and_softening(self):
         # more blades: higher passage rate, softer slap character
-        inst, telem = self._make(xplane=True, BladeSlap=1.0, PropRPM=[300.0])
+        inst, telem = self._make(xplane=True, BladeSlap=1.0, RotorRPM=300.0)
         inst.ac_update_blade_slap(telem, blade_ct=4)
         freq, mag, _, _ = self.mock_effects["blade_slap_y"]._periodic
         assert freq == pytest.approx(20.0)          # 300 RPM x 4 blades / 60
         assert mag == pytest.approx(0.15 * 0.6, abs=1e-6)  # 2/4 clamped to 0.6
 
     def test_no_rotor_no_slap(self):
-        inst, telem = self._make(xplane=True, BladeSlap=1.0, PropRPM=[0.0])
+        inst, telem = self._make(xplane=True, BladeSlap=1.0, RotorRPM=0.0)
         inst.ac_update_blade_slap(telem, blade_ct=2)
         assert not self.mock_effects["blade_slap_y"].started
 

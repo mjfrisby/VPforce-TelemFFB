@@ -84,10 +84,8 @@ class HelicopterEffectsMixIn(AdvancedSpringMixIn):
                                     etl_start/stop_speed and overspeed_shake_start
                   WeightOnWheels - List[float] ([nose/left, left/right, right/tail],
                                     compression 0.0–1.0); sum > 0 suppresses effect
-            Read (XPLANE): PropRPM  - Union[float, List[float]] (RPM); index [0] taken;
-                                       used to compute etl_shake_frequency
-            Read (others): RotorRPM - Union[float, List[float]] (RPM); list max taken;
-                                       used to compute etl_shake_frequency
+            Read: RotorRPM - Union[float, List[float]] (RPM); list max taken;
+                             used to compute etl_shake_frequency
         """
         #  rotor = 245
         mod = telem_data.N
@@ -98,14 +96,9 @@ class HelicopterEffectsMixIn(AdvancedSpringMixIn):
             wow_list = telem_data.WeightOnWheels or [0, 0, 0]
             WoW = wow_list[0] + wow_list[2]
 
-        if self._sim_is_xplane():
-            rotor = telem_data.PropRPM or 0
-            if isinstance(rotor, list):
-                rotor = rotor[0]
-        else:
-            rotor = telem_data.RotorRPM or 0
-            if isinstance(rotor, list):
-                rotor = max(rotor)
+        rotor = telem_data.RotorRPM or 0
+        if isinstance(rotor, list):
+            rotor = max(rotor)
         if WoW > 0:
             # logging.debug("On the Ground, moving forward. Probably on a Ship! - Dont play effect!")
             self.effects.dispose("etlX", "etlY", "overspeedX", "overspeedY")
@@ -193,14 +186,12 @@ class HelicopterEffectsMixIn(AdvancedSpringMixIn):
         """Apply rotor/engine rumble for helicopters.
 
         Telemetry:
-            Read (XPLANE): PropRPM  - Union[float, List[float]] (RPM, ≥ 0); index [0] taken;
-                                       used to derive rumble frequency
-            Read (others): RotorRPM - Union[float, List[float]] (RPM, ≥ 0); list max taken;
-                                       used to derive rumble frequency; effect suppressed below 5 RPM
-            Read: N      - str; aircraft model name; NOT USED in calculation
-                  TAS    - float (m/s, ≥ 0); true airspeed; NOT USED in calculation
-                  EngRPM - Union[float, List[float]] (RPM, ≥ 0); list max taken;
-                            rumble suppressed when zero
+            Read: RotorRPM - Union[float, List[float]] (RPM, ≥ 0); list max taken;
+                             used to derive rumble frequency; effect suppressed below 5 RPM
+                  N        - str; aircraft model name; NOT USED in calculation
+                  TAS      - float (m/s, ≥ 0); true airspeed; NOT USED in calculation
+                  EngineRPM   - Union[float, List[float]] (RPM, ≥ 0); list max taken;
+                             rumble suppressed when zero; EnginePCT read when absent
 
         Note: N and TAS are fetched into local variables but neither influences
               the effect output in the current implementation.
@@ -208,19 +199,17 @@ class HelicopterEffectsMixIn(AdvancedSpringMixIn):
         if not self.engine_rotor_rumble_enabled or not self.heli_engine_rumble_intensity:
             self.effects.dispose("rotor_rpm0-1", "rotor_rpm1-1")
             return
-        if self._sim_is_xplane():
-            rrpm = telem_data.PropRPM or 0
-            if isinstance(rrpm, list):
-                rrpm = rrpm[0]
-        else:
-            rrpm = telem_data.RotorRPM or 0
-            if isinstance(rrpm, list):
-                rrpm = max(rrpm)
+        rrpm = telem_data.RotorRPM or 0
+        if isinstance(rrpm, list):
+            rrpm = max(rrpm)
         mod = telem_data.N
         tas = telem_data.TAS or 0
-        eng_rpm = telem_data.EngRPM or 0
+        # engine running: shaft RPM where the sim reports it, else percent of max
+        eng_rpm = telem_data.get("EngineRPM")
+        if eng_rpm is None:
+            eng_rpm = telem_data.get("EnginePCT") or 0
         if isinstance(eng_rpm, list):
-            eng_rpm = max(eng_rpm)
+            eng_rpm = max(eng_rpm) if eng_rpm else 0
 
         # rotor = telem_data.get("RotorRPM")
 
@@ -406,8 +395,7 @@ class HelicopterEffectsMixIn(AdvancedSpringMixIn):
 
         Telemetry:
             Read: WeightOnWheels - List[float]; sum > 0 suppresses the effect
-                  PropRPM[0] (XPLANE) / RotorRPM (others) - rev rate for the
-                  blade-passage frequency
+                  RotorRPM       - rev rate for the blade-passage frequency
             Written: _blade_slap_sig (float; debug - current signal value)
         """
         if not (self.blade_slap_enable and self.blade_slap_intensity):
@@ -417,14 +405,9 @@ class HelicopterEffectsMixIn(AdvancedSpringMixIn):
             self.effects.dispose("blade_slap_x", "blade_slap_y")
             return
 
-        if self._sim_is_xplane():
-            rotor = telem_data.PropRPM or 0
-            if isinstance(rotor, list):
-                rotor = rotor[0]
-        else:
-            rotor = telem_data.RotorRPM or 0
-            if isinstance(rotor, list):
-                rotor = max(rotor)
+        rotor = telem_data.RotorRPM or 0
+        if isinstance(rotor, list):
+            rotor = max(rotor)
         blade_ct = blade_ct or 2
         freq = (rotor / 60.0) * blade_ct
 

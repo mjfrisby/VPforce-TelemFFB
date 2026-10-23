@@ -735,12 +735,23 @@ class BaseTelemetryData:
     MSFS: NUMBER OF ENGINES SimVar.  
     """
 
-    EngRPM: Optional[Union[float, List[float]]]
-    """Engine RPM as percentage of max.
-    DCS: LoGetEngineInfo().RPM — list per engine.
-    MSFS: GENERAL ENG PCT MAX RPM SimVar — list per engine.
-    BMS: engine_rpm + engine_rpm2 — list RPM %.
-    IL2: not available (use RPM field instead).
+    EnginePCT: Optional[Union[float, List[float]]]
+    """Engine speed as percent of its maximum, 0-100, a list per engine.  
+    MSFS: GENERAL ENG PCT MAX RPM.  
+    XPLANE: ENGN_N1_.  
+    DCS: LoGetEngineInfo().RPM; F-14: the EFM related RPM × 100.  
+    IL2: engine RPM over the engine's maximum from SETUP_ENG.  
+    BMS: rpm (and rpm2).  
+    """
+
+    EngineRPM: Optional[Union[float, List[float]]]
+    """Engine shaft speed in RPM, a list per engine.  
+    MSFS: GENERAL ENG RPM.  
+    XPLANE: ENGN_tacrad × 9.5493.  
+    DCS: the module handler's redline × percent (warbirds), the EFM fan RPM (F-14)
+    or core RPM (OV-10); absent for modules without a handler.  
+    IL2: ENG_RPM, the tachometer.  
+    BMS: not available.  
     """
 
     ThrottlePct: Optional[List[float]]
@@ -751,36 +762,19 @@ class BaseTelemetryData:
     a real power change from airspeed drifting on its own.
     """
 
-    ActualRPM: Optional[Union[float, List[float]]]
-    """Actual engine RPM (absolute value, not percentage).  
-    DCS: Exported from TelemFFB.lua for specific prop aircraft (P-51D, FW-190, Bf-109, etc.)  
-    using engine_redline_reference × (EngRPM% / 100). Fallback computed in Python from  
-    EngRPM × engine_max_rpm (default 2700 RPM).  
-    Used by EngineRumbleMixIn for RPM-proportional vibration.  
-    """
-
     PropRPM: Optional[Union[float, List[float]]]
-    """Propeller RPM (prop aircraft only).  
-    MSFS: PROP RPM SimVar — list per engine, in RPM.  
-    DCS: available for some prop aircraft in TelemFFB.lua.  
+    """Propeller shaft speed in RPM, a list per engine, where the sim reports one.  
+    MSFS: PROP RPM.  
+    XPLANE: POINT_tacrad × 9.5493.  
+    DCS: the EFM propeller RPM (OV-10); absent elsewhere, the prop rumble reads EngineRPM.  
+    IL2, BMS: not available.  
     """
 
     RotorRPM: Optional[Union[float, List[float]]]
-    """Main rotor RPM (helicopters only).  
-    MSFS: ROTOR RPM:1 SimVar — RPM, scalar.  
-    DCS: computed from draw arguments for specific helis (Mi-8, UH-1, Ka-50, etc.).  
-    """
-
-    EngPCT: Optional[Union[float, List[float]]]
-    """Engine power percentage.  
-    MSFS: GENERAL ENG PCT MAX RPM SimVar — list per engine.  
-    Other sims: may overlap with EngRPM.  
-    """
-
-    RPM: Optional[Union[float, List[float]]]
-    """Engine RPM (used primarily by IL2 and BMS).  
-    IL2: engine_rpm from shared memory — list per engine.  
-    BMS: engine_rpm from FlightData — list per engine.  
+    """Main rotor speed in RPM, present only on an aircraft with a rotor.  
+    MSFS: ROTOR RPM:1.  
+    XPLANE: POINT_tacrad[0] × 9.5493 when prop type 0 is a main rotor.  
+    DCS: BASE_SENSOR_PROPELLER_RPM from the helicopter handlers.  
     """
 
     MaxRPM: Optional[Union[float, List[float]]]

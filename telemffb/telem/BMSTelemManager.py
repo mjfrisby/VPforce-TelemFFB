@@ -335,11 +335,10 @@ class BMSManager(TelemParserBase):
         
         # Engine data - match aircraft_base expectations
         if len(self.engine_rpm) == 1:
-            self.telem_data['EngRPM'] = self.engine_rpm  # Single engine format
+            self.telem_data['EnginePCT'] = self.engine_rpm
         else:
-            self.telem_data['EngRPM'] = self.engine_rpm + self.engine_rpm2  # Multi-engine
+            self.telem_data['EnginePCT'] = self.engine_rpm + self.engine_rpm2
         
-        self.telem_data['RPM'] = self.engine_rpm  # For prop aircraft compatibility
         self.telem_data['FTIT'] = self.engine_ftit
         self.telem_data['NozzlePos'] = self.nozzle_pos + self.nozzle_pos2
         

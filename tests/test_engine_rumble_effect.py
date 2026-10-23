@@ -99,13 +99,17 @@ class TestPropEngineRumble(BaseTelemetryEffectTestCase):
         self._update(inst, self._telem(PropRPM=2400.0))
         assert amplitudes[-2:] == [pytest.approx(3.0 * (650 / 60.0) / 40.0)] * 2
 
-    def test_uses_per_sim_rpm_sources(self):
+    def test_falls_back_from_propeller_to_engine_speed_to_percent(self):
         inst = self._inst()
-        self._update(inst, self._telem(src="DCS", ActualRPM=[3000.0, 2970.0]))
+        self._update(inst, self._telem(src="DCS", EngineRPM=[3000.0, 2970.0]))
         assert self.mock_effects["prop_rpm0-1"]._periodic[0] == pytest.approx(50.0)
         inst = self._inst()
-        self._update(inst, self._telem(src="IL2", RPM=1800.0))
+        self._update(inst, self._telem(src="IL2", EngineRPM=1800.0))
         assert self.mock_effects["prop_rpm0-1"]._periodic[0] == pytest.approx(30.0)
+        inst = self._inst()
+        inst.engine_max_rpm = 2700
+        self._update(inst, self._telem(src="DCS", EnginePCT=[50.0]))
+        assert self.mock_effects["prop_rpm0-1"]._periodic[0] == pytest.approx(1350 / 60)
 
     def test_disposes_when_disabled_or_stopped(self):
         inst = self._inst()

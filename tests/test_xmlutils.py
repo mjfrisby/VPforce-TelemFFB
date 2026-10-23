@@ -168,7 +168,7 @@ MINIMAL_DEFAULTS = """\
   </classdefaults_MSFS>
 
   <sc_overrides>
-    <name>EngRPM</name>
+    <name>EngineRPM</name>
     <model>Cessna.*</model>
     <var>L:Aircraft.Engine.RPM</var>
     <sc_unit>RPM</sc_unit>
@@ -189,10 +189,10 @@ MINIMAL_DEFAULTS = """\
     <sc_unit>psi</sc_unit>
   </sc_overrides>
   <sc_overrides>
-    <name>EngRPM</name>
+    <name>EngineRPM</name>
     <class>PropellerAircraft</class>
     <sim>MSFS</sim>
-    <var>L:Class.EngRPM</var>
+    <var>L:Class.EngineRPM</var>
     <sc_unit>RPM</sc_unit>
   </sc_overrides>
   <sc_overrides>
@@ -273,9 +273,9 @@ MINIMAL_USERCONFIG = """\
   </models>
 
   <sc_overrides>
-    <name>EngRPM</name>
+    <name>EngineRPM</name>
     <model>Cessna.*</model>
-    <var>L:Custom.EngRPM</var>
+    <var>L:Custom.EngineRPM</var>
     <sc_unit>RPM</sc_unit>
     <scale>2.0</scale>
   </sc_overrides>
@@ -884,23 +884,23 @@ class TestScOverrides:
     def test_read_sc_overrides_merges_default_and_user(self, xml_tmpdir):
         overrides = xmlutils.read_sc_overrides("Cessna 172")
         assert len(overrides) >= 1
-        eng = [o for o in overrides if o["name"] == "EngRPM"]
+        eng = [o for o in overrides if o["name"] == "EngineRPM"]
         assert len(eng) == 1
         # User override should win
         assert eng[0]["source"] == "user"
-        assert eng[0]["var"] == "L:Custom.EngRPM"
+        assert eng[0]["var"] == "L:Custom.EngineRPM"
 
     def test_update_sc_overrides_with_user_merges_by_name(self, xml_tmpdir):
-        defaults_ovr = [{"name": "EngRPM", "var": "L:Std.RPM", "sc_unit": "RPM",
+        defaults_ovr = [{"name": "EngineRPM", "var": "L:Std.RPM", "sc_unit": "RPM",
                          "scale": "1.0", "source": "default"}]
-        user_ovr = [{"name": "EngRPM", "var": "L:Custom.RPM", "sc_unit": "RPM",
+        user_ovr = [{"name": "EngineRPM", "var": "L:Custom.RPM", "sc_unit": "RPM",
                       "scale": "2.0", "source": "user"}]
         result = xmlutils.update_sc_overrides_with_user(defaults_ovr, user_ovr)
         assert result[0]["var"] == "L:Custom.RPM"
         assert result[0]["source"] == "user"
 
     def test_update_sc_overrides_appends_new(self, xml_tmpdir):
-        defaults_ovr = [{"name": "EngRPM", "var": "L:Std.RPM", "sc_unit": "RPM",
+        defaults_ovr = [{"name": "EngineRPM", "var": "L:Std.RPM", "sc_unit": "RPM",
                          "scale": "1.0", "source": "default"}]
         user_ovr = [{"name": "NewVar", "var": "L:New.Var", "sc_unit": "", "scale": "",
                       "source": "user"}]
@@ -912,9 +912,9 @@ class TestScOverrides:
 class TestClassScopedScOverrides:
     """Rows selected by aircraft class, underneath the model rows.
 
-    The fixture ships class rows for PropellerAircraft (OilPress, EngRPM,
+    The fixture ships class rows for PropellerAircraft (OilPress, EngineRPM,
     FuelFlow on MSFS; XpOnly on X-Plane), a shipped model row for
-    Cessna.* (OilPress) and a user model row for Cessna.* (EngRPM).
+    Cessna.* (OilPress) and a user model row for Cessna.* (EngineRPM).
     """
 
     def _by_name(self, rows):
@@ -922,14 +922,14 @@ class TestClassScopedScOverrides:
 
     def test_without_a_class_only_model_rows_are_read(self, xml_tmpdir):
         names = set(self._by_name(xmlutils.read_sc_overrides("Cessna 172")))
-        assert names == {"EngRPM", "OilPress"}
+        assert names == {"EngineRPM", "OilPress"}
 
     def test_class_rows_reach_an_aircraft_with_no_model_rows(self, xml_tmpdir):
         """The case the layer exists for: an aircraft assigned to a class
         in the wizard, with no profile of its own to clone."""
         rows = self._by_name(xmlutils.read_sc_overrides(
             "Piper Cub", sim="MSFS", cls="PropellerAircraft"))
-        assert set(rows) == {"OilPress", "EngRPM", "FuelFlow"}
+        assert set(rows) == {"OilPress", "EngineRPM", "FuelFlow"}
         assert rows["OilPress"]["var"] == "L:Class.OilPress"
         assert rows["FuelFlow"]["source"] == "default"
         assert rows["FuelFlow"]["scope"] == "class"
@@ -944,9 +944,9 @@ class TestClassScopedScOverrides:
     def test_a_user_model_row_beats_everything(self, xml_tmpdir):
         rows = self._by_name(xmlutils.read_sc_overrides(
             "Cessna 172", sim="MSFS", cls="PropellerAircraft"))
-        assert rows["EngRPM"]["var"] == "L:Custom.EngRPM"
-        assert rows["EngRPM"]["source"] == "user"
-        assert rows["EngRPM"]["scope"] == "model"
+        assert rows["EngineRPM"]["var"] == "L:Custom.EngineRPM"
+        assert rows["EngineRPM"]["source"] == "user"
+        assert rows["EngineRPM"]["scope"] == "model"
 
     def test_with_no_sim_known_nothing_is_guessed(self, xml_tmpdir, monkeypatch):
         """No caller sim and no current sim: the class layer is skipped
@@ -955,7 +955,7 @@ class TestClassScopedScOverrides:
         monkeypatch.setattr(G, "settings_mgr", None, raising=False)
         assert xmlutils.read_sc_overrides("Piper Cub", cls="PropellerAircraft") == []
         names = set(self._by_name(xmlutils.read_sc_overrides("Cessna 172", cls="PropellerAircraft")))
-        assert names == {"EngRPM", "OilPress"}
+        assert names == {"EngineRPM", "OilPress"}
 
     def test_a_class_row_in_the_user_config_is_not_read(self, xml_tmpdir):
         """There is no user class layer: telemetry sources are not something
@@ -982,9 +982,9 @@ class TestClassScopedScOverrides:
         assert xp == {"XpOnly"}
 
     def test_a_row_naming_no_sim_applies_to_every_sim(self, xml_tmpdir):
-        """The shipped Cessna EngRPM row predates <sim> on model rows."""
+        """The shipped Cessna EngineRPM row predates <sim> on model rows."""
         rows = self._by_name(xmlutils.read_sc_overrides("Cessna 172", sim="XPLANE"))
-        assert "EngRPM" in rows
+        assert "EngineRPM" in rows
 
     def test_another_class_gets_nothing(self, xml_tmpdir):
         rows = xmlutils.read_sc_overrides("Piper Cub", sim="MSFS", cls="JetAircraft")
@@ -1005,7 +1005,7 @@ class TestClassScopedScOverrides:
         xmlutils.clone_whole_model("MSFS", "Cessna.*", "Cessna Clone.*",
                                    "Auto User", "Cloned")
         cloned = {e.findtext("name") for e in xmlutils.get_sc_override("Cessna Clone.*")}
-        assert "EngRPM" in cloned and "OilPress" in cloned
+        assert "EngineRPM" in cloned and "OilPress" in cloned
         assert "FuelFlow" not in cloned, "a class row was frozen into the clone"
 
 
