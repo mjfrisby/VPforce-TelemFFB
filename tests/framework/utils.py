@@ -43,7 +43,9 @@ class TelemetryDataBuilder:
             "DynPressure": 500.0,
             "G": 1.0,
             "src": "MSFS",
-            "DesignSpeed": (100.0, 50.0, 60.0),
+            "Vc": 100.0,
+            "Vs0": 50.0,
+            "Vs1": 60.0,
             "AccBody": [0, 1, 0],
         }
     

@@ -200,7 +200,7 @@ class TestMsfsXpFlightControlsDynamicPressure(BaseTelemetryEffectTestCase):
             TelemetryDataBuilder()
             .set("src", "MSFS")
             .set("IAS", 50.0)
-            .set("DesignSpeed", (100.0, 50.0, 60.0))  # Vc, Vs0, Vs1
+            .set("Vc", 100.0).set("Vs0", 50.0).set("Vs1", 60.0)
             .set("DynPressure", 1000.0)
             .set("AirDensity", 1.225)
             .set("PropThrust", 0)
@@ -222,7 +222,7 @@ class TestMsfsXpFlightControlsDynamicPressure(BaseTelemetryEffectTestCase):
         assert telem["Vne_ms_calc"] > 0
     
     def test_vne_calculation_xplane(self):
-        """Test Vne calculation for X-Plane using direct Vne value."""
+        """Test Vne calculation for X-Plane using the declared red-line."""
         # Arrange
         instance = self.create_test_instance(MsfsXpFlightControlsMixIn)
         instance._test_sim_is_xplane = True
@@ -232,8 +232,9 @@ class TestMsfsXpFlightControlsDynamicPressure(BaseTelemetryEffectTestCase):
             TelemetryDataBuilder()
             .set("src", "XPLANE")
             .set("IAS", 50.0)
-            .set("Vne", 120.0)
-            .set("Vso", 40.0)
+            .set("Vc", None)  # X-Plane declares no design cruise speed
+            .set("RefMaxIAS", 120.0)
+            .set("Vs0", 40.0)
             .set("DynPressure", 1000.0)
             .set("AirDensity", 1.225)
             .set("PropThrust", 0)
@@ -261,7 +262,7 @@ class TestMsfsXpFlightControlsDynamicPressure(BaseTelemetryEffectTestCase):
             TelemetryDataBuilder()
             .set("src", "MSFS")
             .set("IAS", 50.0)
-            .set("DesignSpeed", (100.0, 50.0, 60.0))
+            .set("Vc", 100.0).set("Vs0", 50.0).set("Vs1", 60.0)
             .set("DynPressure", 1000.0)
             .set("AirDensity", 1.225)
             .set("PropThrust", 0)
@@ -286,7 +287,7 @@ class TestMsfsXpFlightControlsDynamicPressure(BaseTelemetryEffectTestCase):
         (`vne * ms2kt` on a string) that killed all MSFS FFB after the
         unit-normalization refactor moved the override check to the top of the
         method and dropped the isinstance guard. A non-numeric override must
-        fall through to the sim-computed Vne (MSFS: DesignSpeed-derived).
+        fall through to the sim-computed Vne (MSFS: Vc-derived).
         """
         # Arrange
         instance = self.create_test_instance(MsfsXpFlightControlsMixIn)
@@ -297,7 +298,7 @@ class TestMsfsXpFlightControlsDynamicPressure(BaseTelemetryEffectTestCase):
             TelemetryDataBuilder()
             .set("src", "MSFS")
             .set("IAS", 50.0)
-            .set("DesignSpeed", (100.0, 50.0, 60.0))  # Vc, Vs0, Vs1
+            .set("Vc", 100.0).set("Vs0", 50.0).set("Vs1", 60.0)
             .set("DynPressure", 1000.0)
             .set("AirDensity", 1.225)
             .set("PropThrust", 0)
@@ -415,7 +416,7 @@ class TestMsfsXpFlightControlsCoefficients(BaseTelemetryEffectTestCase):
             TelemetryDataBuilder()
             .set("src", "MSFS")
             .set("IAS", 50.0)
-            .set("DesignSpeed", (100.0, 50.0, 60.0))
+            .set("Vc", 100.0).set("Vs0", 50.0).set("Vs1", 60.0)
             .set("DynPressure", 1000.0)
             .set("AirDensity", 1.225)
             .set("PropThrust", 3000.0)
@@ -622,7 +623,7 @@ class TestMsfsXpFlightControlsJoystick(BaseTelemetryEffectTestCase):
             TelemetryDataBuilder()
             .set("src", "MSFS")
             .set("IAS", 50.0)
-            .set("DesignSpeed", (100.0, 50.0, 60.0))
+            .set("Vc", 100.0).set("Vs0", 50.0).set("Vs1", 60.0)
             .set("DynPressure", 1000.0)
             .set("AirDensity", 1.225)
             .set("PropThrust", 3000.0)
@@ -784,7 +785,7 @@ class TestMsfsXpFlightControlsPedals(BaseTelemetryEffectTestCase):
             TelemetryDataBuilder()
             .set("src", "MSFS")
             .set("IAS", 50.0)
-            .set("DesignSpeed", (100.0, 50.0, 60.0))
+            .set("Vc", 100.0).set("Vs0", 50.0).set("Vs1", 60.0)
             .set("DynPressure", 1000.0)
             .set("AirDensity", 1.225)
             .set("PropThrust", 3000.0)
@@ -838,7 +839,7 @@ class TestMsfsXpFlightControlsAxisControl(BaseTelemetryEffectTestCase):
         
         telem = self._create_flight_telem()
         telem["src"] = "XPLANE"
-        telem["Vne"] = 120.0
+        telem["RefMaxIAS"] = 120.0
         self.set_telemetry(instance, telem)
         
         # Act
@@ -887,7 +888,7 @@ class TestMsfsXpFlightControlsAxisControl(BaseTelemetryEffectTestCase):
         telem = self._create_flight_telem()
         telem["FFBType"] = "pedals"
         telem["src"] = "XPLANE"
-        telem["Vne"] = 120.0
+        telem["RefMaxIAS"] = 120.0
         self.set_telemetry(instance, telem)
         
         # Act
@@ -999,7 +1000,7 @@ class TestMsfsXpFlightControlsAxisControl(BaseTelemetryEffectTestCase):
             TelemetryDataBuilder()
             .set("src", "MSFS")
             .set("IAS", 50.0)
-            .set("DesignSpeed", (100.0, 50.0, 60.0))
+            .set("Vc", 100.0).set("Vs0", 50.0).set("Vs1", 60.0)
             .set("DynPressure", 1000.0)
             .set("AirDensity", 1.225)
             .set("PropThrust", 3000.0)
@@ -1123,7 +1124,7 @@ class TestMsfsXpFlightControlsSpecialModes(BaseTelemetryEffectTestCase):
             TelemetryDataBuilder()
             .set("src", "MSFS")
             .set("IAS", 50.0)
-            .set("DesignSpeed", (100.0, 50.0, 60.0))
+            .set("Vc", 100.0).set("Vs0", 50.0).set("Vs1", 60.0)
             .set("DynPressure", 1000.0)
             .set("AirDensity", 1.225)
             .set("PropThrust", 3000.0)
@@ -1159,7 +1160,7 @@ class TestAdvancedSpringMode(BaseTelemetryEffectTestCase):
             TelemetryDataBuilder()
             .set("src", "MSFS")
             .set("IAS", 50.0)
-            .set("DesignSpeed", (100.0, 50.0, 60.0))
+            .set("Vc", 100.0).set("Vs0", 50.0).set("Vs1", 60.0)
             .set("DynPressure", 1000.0)
             .set("AirDensity", 1.225)
             .set("PropThrust", 3000.0)
@@ -1228,7 +1229,7 @@ class TestAPFollowing(BaseTelemetryEffectTestCase):
             TelemetryDataBuilder()
             .set("src", "MSFS")
             .set("IAS", 50.0)
-            .set("DesignSpeed", (100.0, 50.0, 60.0))
+            .set("Vc", 100.0).set("Vs0", 50.0).set("Vs1", 60.0)
             .set("DynPressure", 1000.0)
             .set("AirDensity", 1.225)
             .set("PropThrust", 3000.0)
@@ -1290,7 +1291,7 @@ class TestAPFollowing(BaseTelemetryEffectTestCase):
 
         telem = self._create_flight_telem()
         telem["src"] = "XPLANE"
-        telem["Vne"] = 120.0
+        telem["RefMaxIAS"] = 120.0
         telem["APServos"] = 1
         telem["ElevTrimPct"] = 0.2
         telem["AileronTrimPct"] = 0.0
@@ -1340,7 +1341,7 @@ class TestAoAOffset(BaseTelemetryEffectTestCase):
             TelemetryDataBuilder()
             .set("src", "MSFS")
             .set("IAS", 50.0)
-            .set("DesignSpeed", (100.0, 50.0, 60.0))
+            .set("Vc", 100.0).set("Vs0", 50.0).set("Vs1", 60.0)
             .set("DynPressure", 1000.0)
             .set("AirDensity", 1.225)
             .set("PropThrust", 3000.0)
@@ -1410,7 +1411,7 @@ class TestSteeringFriction(BaseTelemetryEffectTestCase):
             TelemetryDataBuilder()
             .set("src", "MSFS")
             .set("IAS", 20.0)
-            .set("DesignSpeed", (100.0, 50.0, 60.0))
+            .set("Vc", 100.0).set("Vs0", 50.0).set("Vs1", 60.0)
             .set("DynPressure", 200.0)
             .set("AirDensity", 1.225)
             .set("PropThrust", 1000.0)
@@ -1483,7 +1484,7 @@ class TestJoystickControlsLock(BaseTelemetryEffectTestCase):
             TelemetryDataBuilder()
             .set("src", "MSFS")
             .set("IAS", 50.0)
-            .set("DesignSpeed", (100.0, 50.0, 60.0))
+            .set("Vc", 100.0).set("Vs0", 50.0).set("Vs1", 60.0)
             .set("DynPressure", 1000.0)
             .set("AirDensity", 1.225)
             .set("PropThrust", 3000.0)
@@ -1629,7 +1630,7 @@ class TestJoystickControlsLockSecondFrame(BaseTelemetryEffectTestCase):
             TelemetryDataBuilder()
             .set("src", "MSFS")
             .set("IAS", 50.0)
-            .set("DesignSpeed", (100.0, 50.0, 60.0))
+            .set("Vc", 100.0).set("Vs0", 50.0).set("Vs1", 60.0)
             .set("DynPressure", 1000.0)
             .set("AirDensity", 1.225)
             .set("PropThrust", 3000.0)
@@ -1679,7 +1680,7 @@ class TestConstantForceNormalization(BaseTelemetryEffectTestCase):
             TelemetryDataBuilder()
             .set("src", "MSFS")
             .set("IAS", 80.0)
-            .set("DesignSpeed", (100.0, 50.0, 60.0))
+            .set("Vc", 100.0).set("Vs0", 50.0).set("Vs1", 60.0)
             .set("DynPressure", 3000.0)
             .set("AirDensity", 1.225)
             .set("PropThrust", 3000.0)
@@ -1736,7 +1737,7 @@ class TestPedalsAdvancedSpringNoneGuard(BaseTelemetryEffectTestCase):
             TelemetryDataBuilder()
             .set("src", "MSFS")
             .set("IAS", 50.0)
-            .set("DesignSpeed", (100.0, 50.0, 60.0))
+            .set("Vc", 100.0).set("Vs0", 50.0).set("Vs1", 60.0)
             .set("DynPressure", 1000.0)
             .set("AirDensity", 1.225)
             .set("PropThrust", 3000.0)
@@ -1777,7 +1778,7 @@ class TestSteeringFrictionWaterRudder(BaseTelemetryEffectTestCase):
             TelemetryDataBuilder()
             .set("src", "MSFS")
             .set("IAS", 10.0)
-            .set("DesignSpeed", (100.0, 50.0, 60.0))
+            .set("Vc", 100.0).set("Vs0", 50.0).set("Vs1", 60.0)
             .set("DynPressure", 100.0)
             .set("AirDensity", 1.225)
             .set("PropThrust", 1000.0)
@@ -1820,7 +1821,7 @@ class TestPedalsControlsLock(BaseTelemetryEffectTestCase):
             TelemetryDataBuilder()
             .set("src", "MSFS")
             .set("IAS", 50.0)
-            .set("DesignSpeed", (100.0, 50.0, 60.0))
+            .set("Vc", 100.0).set("Vs0", 50.0).set("Vs1", 60.0)
             .set("DynPressure", 1000.0)
             .set("AirDensity", 1.225)
             .set("PropThrust", 3000.0)

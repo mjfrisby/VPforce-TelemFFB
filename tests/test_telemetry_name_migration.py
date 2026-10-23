@@ -1,12 +1,12 @@
-"""EngRPM and EngPCT are retired names.  Override rows still using them are
-renamed: EngPCT to EnginePCT everywhere, EngRPM to EngineRPM, except on MSFS,
-where it carried the percent of maximum and becomes EnginePCT with a 0..1
-L:var scaled to percent."""
+"""Override rows under a retired telemetry name are renamed: the name table
+(EngPCT, CanopyPos, Vne, Vso, Vs, NumberEngines), the DesignSpeed array by
+index, and EngRPM, which is EngineRPM except on MSFS, where it carried the
+percent of maximum and becomes EnginePCT with a 0..1 L:var scaled to percent."""
 import xml.etree.ElementTree as ET
 
 import pytest
 
-from telemffb.utils.settings import migrate_engine_speed_userconfig
+from telemffb.utils.settings import migrate_telemetry_names_userconfig
 
 pytestmark = [pytest.mark.unit]
 
@@ -41,7 +41,7 @@ def test_msfs_percent_rows_are_renamed_and_scaled_once(user):
         row("sc_overrides", name="EngRPM", model="Old.*", sim="MSFS",
             var="L:Custom.Pct", sc_unit="percent"),
     ])
-    assert migrate_engine_speed_userconfig(str(user)) is True
+    assert migrate_telemetry_names_userconfig(str(user)) is True
     rows = overrides(user)
     assert rows["FlyInside B206.*"]["name"] == "EnginePCT"
     assert rows["FlyInside B206.*"]["scale"] == "100"
@@ -53,11 +53,11 @@ def test_msfs_percent_rows_are_renamed_and_scaled_once(user):
     assert rows["Old.*"]["name"] == "EnginePCT"
     assert rows["Old.*"]["sc_unit"] == "percent"
     assert "scale" not in rows["Old.*"]
-    assert migrate_engine_speed_userconfig(str(user)) is False
+    assert migrate_telemetry_names_userconfig(str(user)) is False
     assert overrides(user) == rows
 
 
-def test_other_sims_rename_without_scaling_and_other_names_are_left_alone(user):
+def test_table_names_rename_without_scaling_and_other_names_are_left_alone(user):
     write_config(user, [
         row("sc_overrides", name="EngRPM", model="Cessna.*", sim="XPLANE",
             var="sim/cockpit2/engine/indicators/engine_speed_rpm", sc_unit="float"),
@@ -67,8 +67,14 @@ def test_other_sims_rename_without_scaling_and_other_names_are_left_alone(user):
             var="sim/flightmodel/engine/ENGN_N1_", sc_unit="Percent Over 100"),
         row("sc_overrides", name="RotorRPM", model="FlyInside B47.*", sim="MSFS",
             var="L:Aircraft.Rotor.RPM.Percent", sc_unit="Percent Over 100", scale="3.6"),
+        row("sc_overrides", name="Vne", model="CL650.*", sim="XPLANE", var="sim/aircraft/view/acf_Vne"),
+        row("sc_overrides", name="Vso", model="Baron.*", sim="XPLANE", var="sim/aircraft/view/acf_Vso"),
+        row("sc_overrides", name="Vs", model="Baron2.*", sim="XPLANE", var="sim/aircraft/view/acf_Vs"),
+        row("sc_overrides", name="NumberEngines", model="Twin.*", sim="XPLANE", var="sim/aircraft/engine/acf_num_engines"),
+        row("sc_overrides", name="CanopyPos", model="Bubble.*", sim="XPLANE", var="sim/flightmodel/controls/canopy_ratio"),
+        row("sc_overrides", name="DesignSpeed:2", model="Cub.*", sim="MSFS", var="L:Cub.Vs1", sc_unit="knots"),
     ])
-    assert migrate_engine_speed_userconfig(str(user)) is True
+    assert migrate_telemetry_names_userconfig(str(user)) is True
     rows = overrides(user)
     assert rows["Cessna.*"]["name"] == "EngineRPM"
     assert rows["Unsimmed.*"]["name"] == "EngineRPM"
@@ -76,3 +82,10 @@ def test_other_sims_rename_without_scaling_and_other_names_are_left_alone(user):
                                   "var": "sim/flightmodel/engine/ENGN_N1_", "sc_unit": "Percent Over 100"}
     assert rows["FlyInside B47.*"]["name"] == "RotorRPM"
     assert rows["FlyInside B47.*"]["scale"] == "3.6"
+    assert rows["CL650.*"]["name"] == "RefMaxIAS"
+    assert rows["Baron.*"]["name"] == "Vs0"
+    assert rows["Baron2.*"]["name"] == "Vs1"
+    assert rows["Twin.*"]["name"] == "NumEngines"
+    assert rows["Bubble.*"]["name"] == "Canopy"
+    assert rows["Cub.*"]["name"] == "Vs1"
+    assert rows["Cub.*"]["sc_unit"] == "knots"

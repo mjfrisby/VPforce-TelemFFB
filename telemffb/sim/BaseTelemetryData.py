@@ -157,10 +157,22 @@ class BaseTelemetryData:
 
     # -- Speed limits --
 
-    DesignSpeed: Optional[Tuple[float, float, float]]
-    """MSFS design speeds: [Vc, Vs0, Vs1] — m/s.  
-    MSFS: DESIGN SPEED VC / VS0 / VS1 SimVars.  
-    Other sims: not available.  
+    Vc: Optional[float]
+    """Design cruise speed, m/s, TAS at the design cruise altitude.  
+    MSFS: DESIGN SPEED VC.  
+    Other sims: not available (X-Plane's Vno is a structural limit, not a cruise speed).  
+    """
+
+    Vs0: Optional[float]
+    """Stall speed in the landing configuration, m/s.  
+    MSFS: DESIGN SPEED VS0.  
+    XPLANE: acf_Vso.  
+    """
+
+    Vs1: Optional[float]
+    """Clean-configuration stall speed, m/s.  
+    MSFS: DESIGN SPEED VS1 (0 when the flight model does not declare it).  
+    XPLANE: acf_Vs.  
     """
 
     StallAoA: Optional[float]
@@ -214,30 +226,18 @@ class BaseTelemetryData:
     """
 
     Vno: Optional[float]
-    """Maximum structural cruising speed (level-flyable in smooth air).
-    XP: Read from the X-Plane plugin (acf_Vno, converted kt -> m/s).
-    Other sims: not available (MSFS has no equivalent; DESIGN SPEED VC is
-    the closest level-flight ceiling).
-    """
-
-    Vs: Optional[float]
-    """Clean-configuration stall speed.
-    XP: Read from the X-Plane plugin (acf_Vs, converted kt -> m/s).
-    MSFS: not populated — use DesignSpeed[2] (VS1).
-    """
-
-    Vne: Optional[float]
-    """Never-exceed speed.
-    MSFS: Computed from DESIGN SPEED VC × 1.4 via barometric formula in _calculate_vne_and_gains().
-    XP: Read directly from X-Plane plugin dataref.
-    Can be overridden via vne_override XML setting per aircraft.
+    """Maximum structural cruising speed (top of the green arc), m/s.
+    XP: acf_Vno, converted kt -> m/s.
+    Other sims: not available (MSFS has no equivalent; Vc is a cruise
+    capability, not a limit).
     """
 
     RefMaxIAS: Optional[float]
-    """Aircraft-declared maximum indicated airspeed (Vne-equivalent).
-    MSFS: REFERENCE SPEED MAX IAS SimVar — m/s. Reported by the aircraft's
-    own reference data, unlike Vne which is estimated from DESIGN SPEED VC;
-    when present it is the more authoritative red-line figure.
+    """The aircraft's declared red-line (never-exceed) indicated airspeed, m/s.
+    MSFS: REFERENCE SPEED MAX IAS.
+    XPLANE: acf_Vne, converted kt -> m/s.
+    MSFS spring gains estimate Vne from Vc instead (Vne_ms_calc); X-Plane
+    uses this value directly.  vne_override replaces either per aircraft.
     """
 
     RefMaxIAS_kt: Optional[float]
@@ -269,13 +269,7 @@ class BaseTelemetryData:
 
     Vc_kt: Optional[float]
     """Cruise speed (Vc) in knots.  
-    Computed from DesignSpeed[0] (MSFS only).  
-    """
-
-    Vso: Optional[float]
-    """Stall speed (Vs0 / Vs1) in knots.  
-    MSFS: Computed from DesignSpeed[2].  
-    XP: Read directly from X-Plane plugin dataref.  
+    Written by _calculate_vne_and_gains() when Vc is present.  
     """
 
     # -- Angles of attack / sideslip --
@@ -717,7 +711,8 @@ class BaseTelemetryData:
 
     NumEngines: Optional[int]
     """Number of engines on the aircraft.  
-    MSFS: NUMBER OF ENGINES SimVar.  
+    MSFS: NUMBER OF ENGINES.  
+    XPLANE: acf_num_engines.  
     """
 
     EnginePCT: Optional[Union[float, List[float]]]

@@ -581,7 +581,7 @@ STALL_BUFFET = PreviewSpec(
     kind='ramp',
     # AoA sweeps the profile's onset -> stall band, then holds at stall:
     # onset is zero magnitude by definition, so a dwell there would be 4 s
-    # of silence.  No StallAoA / WarnAlpha / DesignSpeed in the frame, so
+    # of silence.  No StallAoA / WarnAlpha / Vs1 in the frame, so
     # the effect takes its fallback path on every sim: the profile's own
     # thresholds for the band and the legacy airflow scale, which is 1.0
     # at 75 kt.  On MSFS / X-Plane the live band comes from the sim, so

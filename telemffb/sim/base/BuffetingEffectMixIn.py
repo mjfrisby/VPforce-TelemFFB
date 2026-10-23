@@ -114,8 +114,7 @@ class BuffetingEffectMixIn(AircraftEffectUtilsBase):
         old fixed 0..75 kt scale permanently muted slow aircraft at the one
         moment the effect exists for), and an accelerated stall at higher
         speed buffets harder, as it should.  Stall-speed reference:
-            MSFS:    DesignSpeed (Vc, Vs0, Vs1) — Vs1 clean .. Vs0 full flap
-            XPLANE:  Vs clean .. Vso landing configuration
+            Vs1 clean .. Vs0 landing configuration, where the sim declares them
             Neither: legacy linear 0..75 kt scale.
 
         Telemetry:
@@ -128,8 +127,7 @@ class BuffetingEffectMixIn(AircraftEffectUtilsBase):
                      Flaps          - Union[float, List[float]] (0.0-1.0);
                                        blends thresholds (MSFS) and the
                                        stall-speed reference (both sims)
-                     DesignSpeed    - Tuple (Vc, Vs0, Vs1) m/s (MSFS)
-                     Vs, Vso        - float (m/s); X-Plane stall speeds
+                     Vs1, Vs0       - float (m/s); clean and landing-configuration stall speeds
                      WeightOnWheels - List[float]; any > 0 suppresses
             Written: _pct_max_stall_buffet (float, 0.0-1.0)
                      _buffeting            (float; raw magnitude)
@@ -170,15 +168,9 @@ class BuffetingEffectMixIn(AircraftEffectUtilsBase):
 
         # ---- airflow factor: q relative to this aircraft's stall -----------
         vref = None
-        ds = telem_data.DesignSpeed
-        if ds:
-            # (Vc, Vs0 full-flap stall, Vs1 clean stall) - m/s
-            _vc, vs0, vs1 = ds
-            if vs1:
-                vref = vs1 + (vs0 - vs1) * flaps if vs0 else vs1
-        elif telem_data.Vs:
-            vs, vso = telem_data.Vs, telem_data.Vso
-            vref = vs + (vso - vs) * flaps if vso else vs
+        vs1, vs0 = telem_data.Vs1, telem_data.Vs0
+        if vs1:
+            vref = vs1 + (vs0 - vs1) * flaps if vs0 else vs1
 
         if vref and vref > 0:
             airflow_factor = utils.clamp((tas / vref) ** 2,

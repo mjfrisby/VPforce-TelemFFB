@@ -534,16 +534,15 @@ class MsfsXpFlightControlsMixIn(MsfsXpSteeringFrictionMixIn, MsfsXpFBWFlightCont
     def _calculate_vne_and_gains(self, telem_data: BaseTelemetryData):
         """Calculate Vne (never-exceed airspeed) and set aerodynamic gains.
 
-        The method computes an estimated Vne based on simulator-supplied
-        design speeds or X-Plane values, stores supporting telemetry fields
+        The method computes an estimated Vne from the design cruise speed where
+        the sim declares one and reads the red-line otherwise, stores supporting telemetry fields
         and updates `self.elevator_gain`, `self.aileron_gain` and
         `self.rudder_gain` used by downstream calculations.
 
         Parameters
         ----------
         telem_data : dict
-            Telemetry dict. For MSFS this method expects a 'DesignSpeed' entry
-            (tuple of speeds). For X-Plane it may read 'Vne' or related fields.
+            Telemetry dict carrying 'Vc' (MSFS) or 'RefMaxIAS'.
 
         Returns
         -------
@@ -552,17 +551,15 @@ class MsfsXpFlightControlsMixIn(MsfsXpSteeringFrictionMixIn, MsfsXpFBWFlightCont
             normalization factor applied to dynamic pressure values.
 
         Telemetry:
-            Read (MSFS):   DesignSpeed - Tuple[float, float, float] (m/s); (vc, vs0, vs1);
-                                          vc used to estimate Vne (Tvne = vc × 1.4)
-            Read (XPLANE): Vne         - float (m/s); never-exceed speed; used directly
-                           Vso         - float (m/s); stall speed; NOT USED in calculations
-            Written: Vc_kt       (float, kt; MSFS cruise speed in knots)
+            Read:    Vc          - float (m/s); design cruise speed where the sim has one
+                                   (MSFS); Vne is estimated from it (Tvne = vc × 1.4)
+                     RefMaxIAS   - float (m/s); the aircraft's red-line, used directly
+                                   when there is no Vc (X-Plane)
+            Written: Vc_kt       (float, kt; cruise speed in knots, when Vc is present)
                      Vne_ms_calc (float, m/s; computed Vne before vne_override applied)
                      Vne_kt      (float, kt; effective Vne used in calculations)
                      Qvne        (float; scaled dynamic pressure at Vne)
                      Qvc_gain    (float; gain factor = 1/Qvne)
-
-        Note: Vso (XPLANE) is fetched but not used in any downstream computation.
         """
         if isinstance(self.vne_override, (float, int)) and self.vne_override:
             # user override (m/s); use it instead of sim data. Guarded by type as
@@ -572,21 +569,21 @@ class MsfsXpFlightControlsMixIn(MsfsXpSteeringFrictionMixIn, MsfsXpFBWFlightCont
             # fixed upstream in get_aircraft_config, which no longer concatenates a
             # <unit> onto an empty value (TASK004).
             vne = self.vne_override
-        elif telem_data.src == "XPLANE":
-            vne = telem_data.Vne
-            if not vne:
-                # X-Plane acf without Vne dataref: keep the raw (0) value and
-                # skip downstream computations that would divide by zero.
-                telem_data.Vne_ms_calc = 0
-                telem_data.Vne_kt = 0
-                return vne, 0.0
-        else:
-            vc, vs0, vs1 = telem_data.DesignSpeed
+        elif telem_data.Vc:
+            vc = telem_data.Vc
             telem_data.Vc_kt = vc * ms2kt
             Tvne = vc * 1.4
             qv = 0.5 * std_air_pressure * (Tvne**2)
             kmNs = ((qv / P0) + 1) ** (2 / 7)
             vne = vsound * sqrt(5 * (kmNs - 1))
+        else:
+            vne = telem_data.RefMaxIAS or 0
+            if not vne:
+                # no red-line declared: keep 0 and skip the computations that
+                # would divide by it
+                telem_data.Vne_ms_calc = 0
+                telem_data.Vne_kt = 0
+                return vne, 0.0
 
         telem_data.Vne_ms_calc = vne
 
@@ -1121,8 +1118,7 @@ class MsfsXpFlightControlsMixIn(MsfsXpSteeringFrictionMixIn, MsfsXpFBWFlightCont
                   PropThrust     - propeller thrust (N); 0 for jets/gliders
                   RudderDefl     - rudder surface deflection (degrees)
                   G              - vertical G load (scalar)
-            Read (MSFS):   DesignSpeed      - (vc, vs0, vs1) design speed tuple
-            Read (XPLANE): Vne, Vso         - Vne direct; Vso fetched but NOT used
+            Read:          Vc, RefMaxIAS    - design cruise (MSFS) or red-line for the Vne estimate
             Read (joystick, trim-following):
                   ElevTrimPct, AileronTrimPct  - trim offsets for spring center
                   AileronDeflPctLR [MSFS AP]   - aileron surface position for AP follow

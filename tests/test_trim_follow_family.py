@@ -163,77 +163,74 @@ class TestSpeedSuggestions:
         # C172-ish: Vc 63 m/s (~122 kt), Vs1 25 m/s (~49 kt), red-line
         # 84 m/s (~163 kt). Wide envelope -> three anchors; matches the
         # field-chosen speeds (67.8 / 100.4 / 125.6) within rounding.
-        td = _Telem(DesignSpeed=[63.0, 24.0, 25.0], RefMaxIAS=84.0)
-        assert suggest_calibration_speeds(td, "MSFS") == [65, 95, 120]
+        td = _Telem(Vc=63.0, Vs0=24.0, Vs1=25.0, RefMaxIAS=84.0)
+        assert suggest_calibration_speeds(td) == [65, 95, 120]
 
     def test_msfs_redline_caps_cruise(self):
         # Design cruise beyond 0.85x red-line gets capped.
-        td = _Telem(DesignSpeed=[80.0, 24.0, 25.0], RefMaxIAS=84.0)
-        out = suggest_calibration_speeds(td, "MSFS")
+        td = _Telem(Vc=80.0, Vs0=24.0, Vs1=25.0, RefMaxIAS=84.0)
+        out = suggest_calibration_speeds(td)
         assert out[-1] == 140  # 0.85 * 84 m/s = 71.4 m/s ~ 138.8 kt -> 140
 
     def test_msfs_vne_kt_fallback_when_no_refmax(self):
-        td = _Telem(DesignSpeed=[63.0, 24.0, 25.0], RefMaxIAS=None,
+        td = _Telem(Vc=63.0, Vs0=24.0, Vs1=25.0, RefMaxIAS=None,
                     Vne_kt=163.0)
-        assert suggest_calibration_speeds(td, "MSFS") == [65, 95, 120]
+        assert suggest_calibration_speeds(td) == [65, 95, 120]
 
     def test_msfs_vc_scaled_to_indicated_by_live_ratio(self):
         # VC is TAS at design cruise; scaling by the live IAS/TAS ratio
         # lowers the high anchor (and any midpoint) toward achievable IAS.
-        raw = _Telem(DesignSpeed=[63.0, 24.0, 25.0], RefMaxIAS=200.0)
-        scaled = _Telem(DesignSpeed=[63.0, 24.0, 25.0], RefMaxIAS=200.0,
+        raw = _Telem(Vc=63.0, Vs0=24.0, Vs1=25.0, RefMaxIAS=200.0)
+        scaled = _Telem(Vc=63.0, Vs0=24.0, Vs1=25.0, RefMaxIAS=200.0,
                         IAS=45.0, TAS=63.0)   # ratio ~0.71 (high altitude)
-        assert suggest_calibration_speeds(raw, "MSFS") == [65, 95, 120]
-        assert suggest_calibration_speeds(scaled, "MSFS") == [65, 85]
+        assert suggest_calibration_speeds(raw) == [65, 95, 120]
+        assert suggest_calibration_speeds(scaled) == [65, 85]
 
     def test_msfs_ground_ratio_leaves_values_near_raw(self):
         # Near sea level IAS ~ TAS, so the correction is negligible.
-        td = _Telem(DesignSpeed=[63.0, 24.0, 25.0], RefMaxIAS=84.0,
+        td = _Telem(Vc=63.0, Vs0=24.0, Vs1=25.0, RefMaxIAS=84.0,
                     IAS=61.0, TAS=62.0)
-        assert suggest_calibration_speeds(td, "MSFS") == [65, 90, 120]
+        assert suggest_calibration_speeds(td) == [65, 90, 120]
 
     def test_msfs_out_of_band_ratio_falls_back_to_raw(self):
         # An implausible IAS/TAS ratio (bad frame) is ignored, not applied.
-        td = _Telem(DesignSpeed=[63.0, 24.0, 25.0], RefMaxIAS=84.0,
+        td = _Telem(Vc=63.0, Vs0=24.0, Vs1=25.0, RefMaxIAS=84.0,
                     IAS=100.0, TAS=63.0)
-        assert suggest_calibration_speeds(td, "MSFS") == [65, 95, 120]
+        assert suggest_calibration_speeds(td) == [65, 95, 120]
 
     def test_xplane_shape(self):
-        # Vs 30 m/s, Vno 75 m/s, Vne 110 m/s (all m/s from the plugin);
+        # Vs1 30 m/s, Vno 75 m/s, red-line 110 m/s (all m/s from the plugin);
         # high anchor is 0.9 x Vno (structural limit, not a capability).
-        td = _Telem(Vs=30.0, Vno=75.0, Vne=110.0)
-        assert suggest_calibration_speeds(td, "XPLANE") == [75, 105, 130]
+        td = _Telem(Vs1=30.0, Vno=75.0, RefMaxIAS=110.0)
+        assert suggest_calibration_speeds(td) == [75, 105, 130]
 
     def test_xplane_c172_high_anchor_is_reachable(self):
         # The field case: X-Plane C172's Vno (~120 kt) is unreachable in
         # level flight; 0.9x pulls the high anchor to a flyable ~110.
-        td = _Telem(Vs=24.693, Vno=61.733, Vne=83.854)
-        assert suggest_calibration_speeds(td, "XPLANE") == [60, 85, 110]
+        td = _Telem(Vs1=24.693, Vno=61.733, RefMaxIAS=83.854)
+        assert suggest_calibration_speeds(td) == [60, 85, 110]
 
     def test_narrow_envelope_two_anchors(self):
         # high/low <= 1.6: no midpoint, but both anchors survive.
-        td = _Telem(Vs=30.0, Vno=54.0, Vne=90.0)
-        assert suggest_calibration_speeds(td, "XPLANE") == [75, 95]
+        td = _Telem(Vs1=30.0, Vno=54.0, RefMaxIAS=90.0)
+        assert suggest_calibration_speeds(td) == [75, 95]
 
     def test_anchors_collapsing_after_rounding_degrade_to_none(self):
         # An envelope so tight the anchors land within the separation gate
         # yields no suggestions rather than a near-duplicate pair.
-        td = _Telem(Vs=30.0, Vno=50.0, Vne=90.0)
-        assert suggest_calibration_speeds(td, "XPLANE") == []
+        td = _Telem(Vs1=30.0, Vno=50.0, RefMaxIAS=90.0)
+        assert suggest_calibration_speeds(td) == []
 
     def test_guards_reject_implausible_data(self):
         # MSFS VS1 defaults to 0 when absent from the flightmodel.
         assert suggest_calibration_speeds(
-            _Telem(DesignSpeed=[63.0, 24.0, 0.0], RefMaxIAS=84.0), "MSFS") == []
-        # missing envelope entirely
-        assert suggest_calibration_speeds(_Telem(), "MSFS") == []
-        assert suggest_calibration_speeds(_Telem(), "XPLANE") == []
+            _Telem(Vc=63.0, Vs0=24.0, Vs1=0.0, RefMaxIAS=84.0)) == []
+        # missing envelope entirely, or a stall speed with no cruise reference
+        assert suggest_calibration_speeds(_Telem()) == []
+        assert suggest_calibration_speeds(_Telem(Vs1=30.0, RefMaxIAS=90.0)) == []
         # no meaningful separation between low and high
         assert suggest_calibration_speeds(
-            _Telem(Vs=40.0, Vno=42.0, Vne=90.0), "XPLANE") == []
+            _Telem(Vs1=40.0, Vno=42.0, RefMaxIAS=90.0)) == []
         # absurdly slow "low" anchor
         assert suggest_calibration_speeds(
-            _Telem(Vs=10.0, Vno=15.0, Vne=20.0), "XPLANE") == []
-        # unknown sim
-        assert suggest_calibration_speeds(
-            _Telem(Vs=30.0, Vno=70.0), "DCS") == []
+            _Telem(Vs1=10.0, Vno=15.0, RefMaxIAS=20.0)) == []

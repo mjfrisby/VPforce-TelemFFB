@@ -404,16 +404,16 @@ def parse_trim_follow_curve(value):
     return mid["xs"], mid["ys"]
 
 
-def suggest_calibration_speeds(telem_data, sim):
+def suggest_calibration_speeds(telem_data):
     """Suggest 2-3 trim-calibration speeds (knots, rounded to 5) from the
     aircraft's declared speed envelope, or [] when the data is implausible.
 
     Anchors (clean configuration — calibrations are config-specific):
     LOW = 1.3 x clean stall (approach-margin factor: safely level-flyable,
     solidly in the nose-up trim region). HIGH = the max LEVEL-FLIGHT speed,
-    not the red-line (most aircraft cannot hold Vne level): MSFS design
-    cruise VC capped at 0.85 x the red-line, X-Plane Vno capped the same
-    way. MIDDLE = the midpoint, only when the envelope is wide enough to
+    not the red-line (most aircraft cannot hold Vne level): the design
+    cruise Vc where the sim declares one (MSFS), else 0.9 x Vno (X-Plane),
+    either capped at 0.85 x the red-line. MIDDLE = the midpoint, only when the envelope is wide enough to
     need it (high/low > 1.6). All telemetry sources are m/s (the sims'
     kt/ft-per-s units are normalized upstream).
 
@@ -430,12 +430,10 @@ def suggest_calibration_speeds(telem_data, sim):
         return v if v > 0 else None
 
     kt = 1.94384  # m/s -> knots
-    vs = level_max = redline = None
-    if sim == "MSFS":
-        ds = getattr(telem_data, "DesignSpeed", None)
-        if ds is not None and len(ds) >= 3:
-            level_max = pos(ds[0])   # VC (design cruise) — TAS-referenced
-            vs = pos(ds[2])          # VS1 (clean stall) — indicated
+    vs = pos(getattr(telem_data, "Vs1", None))  # clean stall — indicated
+    level_max = redline = None
+    vc = pos(getattr(telem_data, "Vc", None))
+    if vc is not None:
         # VC (flightmodel.cfg cruise_speed) is TAS at the design cruise
         # altitude, but suggestions are IAS targets: scale by the LIVE
         # IAS/TAS ratio — the exact conversion for the air currently being
@@ -448,15 +446,13 @@ def suggest_calibration_speeds(telem_data, sim):
         tas = pos(getattr(telem_data, "TAS", None))
         if ias and tas and tas > 5.0 and 0.5 <= ias / tas <= 1.05:
             ratio = ias / tas
-        if level_max is not None:
-            level_max *= ratio
+        level_max = vc * ratio
         redline = pos(getattr(telem_data, "RefMaxIAS", None))  # indicated: no scaling
         if redline is None:
             # The estimated Vne is VC-derived, so it is TAS-referenced too.
             vne_kt = pos(getattr(telem_data, "Vne_kt", None))
             redline = (vne_kt / kt) * ratio if vne_kt else None
-    elif sim == "XPLANE":
-        vs = pos(getattr(telem_data, "Vs", None))
+    else:
         # Vno is a structural LIMIT (top of the green arc), not a
         # performance capability — draggy GA aircraft often cannot hold it
         # in level flight (X-Plane's C172 tops out well below it). 0.9x
@@ -465,7 +461,7 @@ def suggest_calibration_speeds(telem_data, sim):
         # blend's edge-clamping absorbs.
         vno = pos(getattr(telem_data, "Vno", None))
         level_max = 0.9 * vno if vno is not None else None
-        redline = pos(getattr(telem_data, "Vne", None))
+        redline = pos(getattr(telem_data, "RefMaxIAS", None))
     if vs is None or level_max is None:
         return []
 

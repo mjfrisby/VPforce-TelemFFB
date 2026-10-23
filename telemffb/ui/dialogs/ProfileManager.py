@@ -956,7 +956,7 @@ class ProfileManagerDialog(QDialog, Ui_ProfileManagerDialog):
         imported_sim_defaults = tree.getroot().findall('simSettings')
         imported_class_defaults = tree.getroot().findall('classSettings')
         imported_sc_overrides = tree.getroot().findall('sc_overrides')
-        utils.migrate_engine_speed_elements(imported_sc_overrides)
+        utils.migrate_telemetry_names_elements(imported_sc_overrides)
         imported_models = tree.getroot().findall("models")
 
         # Gather unique keys from current config

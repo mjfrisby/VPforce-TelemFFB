@@ -200,7 +200,7 @@ class TestSpringCurveInputSubscription(BaseTelemetryEffectTestCase):
             TelemetryDataBuilder()
             .set("src", "MSFS")
             .set("IAS", 50.0)
-            .set("DesignSpeed", (100.0, 50.0, 60.0))
+            .set("Vc", 100.0).set("Vs0", 50.0).set("Vs1", 60.0)
             .set("DynPressure", 1000.0)
             .set("AirDensity", 1.225)
             .set("PropThrust", 3000.0)

@@ -1585,8 +1585,7 @@ class TrimCalibrationDialog(QDialog):
     def _update_speed_suggestions(self, data):
         """Refresh the passive suggested-speeds line from live telemetry;
         stored-covered speeds render struck-through."""
-        sugg = utils.suggest_calibration_speeds(
-            data, getattr(G.settings_mgr, "current_sim", "") if G.settings_mgr else "")
+        sugg = utils.suggest_calibration_speeds(data)
         if not sugg:
             if self.lbl_suggest.isVisible():
                 self._set_suggest_visible(False)
