@@ -201,11 +201,10 @@ class HelicopterEffectsMixIn(AdvancedSpringMixIn):
         rrpm = telem_data.RotorRPM or 0
         mod = telem_data.N
         tas = telem_data.TAS or 0
-        # engine running: shaft RPM where the sim reports it, else percent of max
-        eng_rpm = telem_data.get("EngineRPM")
-        if eng_rpm is None:
-            eng_rpm = telem_data.get("EnginePCT") or [0]
-        eng_rpm = max(eng_rpm)
+        # engine running: the shaft RPM or the percent of max, whichever is nonzero;
+        # a sim sends both keys and may model only one of them for an aircraft
+        eng_rpm = max(max(telem_data.get("EngineRPM") or [0]),
+                      max(telem_data.get("EnginePCT") or [0]))
 
         # rotor = telem_data.get("RotorRPM")
 

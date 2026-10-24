@@ -811,8 +811,8 @@ class BaseTelemetryData:
     """Hydraulic health, 0.0 (no hydraulics) to 1.0 (normal); absent where the sim
     has no source.  
     MSFS: HYDRAULIC SYSTEM INTEGRITY; with the hydraulic loss effect's Custom
-    Hydraulic Variable on, the variable named there, raw, turned into health by
-    the user's transform.  
+    Hydraulic Variable enabled, the variable named there, raw, turned into health
+    by the user's transform.  
     DCS: per handler, the better of two cockpit gauges, or a switch gated by the
     engine-info pressure; no key for an aircraft without a handler.  
     XPLANE, IL2, BMS: not available.  
@@ -1498,23 +1498,6 @@ class BaseTelemetryData:
 
     avgFrameTime: Optional[Union[str, float]]
     """Average frame time over recent history — formatted string."""
-
-    # -- Motion data --
-
-    acc_vectors: Optional[List[float]]
-    """Acceleration vectors for motion effects.  
-    IL2: acceleration vector data from shared memory — list.  
-    """
-
-    rot_velocity: Optional[List[float]]
-    """Rotation velocity vector.  
-    IL2: rotation velocity from shared memory — [x, y, z] rad/s.  
-    """
-
-    rot_accel: Optional[List[float]]
-    """Rotation acceleration vector.  
-    IL2: rotation acceleration from shared memory — [x, y, z] rad/s².  
-    """
 
     # -- Buffet --
 
