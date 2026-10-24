@@ -733,32 +733,26 @@ DEVICE_ROLES = ("joystick", "pedals", "collective", "trimwheel")
 
 
 #: Retired override-row names and their canonical replacements.  A row under
-#: a retired name is renamed wherever it is found; none of these names is
-#: valid any longer, so the pass needs no record of having run.  EngRPM is
-#: handled apart: it is EngineRPM, except on MSFS where it carried a percent.
+#: a retired name is renamed wherever it is found; the name is not valid any
+#: longer, so the pass needs no record of having run.  Only names a user has
+#: reason to store belong here; a retired name the producer sent natively
+#: never needed a row and is left to sit unread.  The MSFS EngRPM row is
+#: handled apart, since it carried a percent and needs the unit fix.
 RETIRED_TELEMETRY_NAMES = {
     "EngPCT": "EnginePCT",
-    "CanopyPos": "Canopy",
-    "SpeedbrakePos": "Speedbrake",
-    "Vne": "RefMaxIAS",
-    "Vso": "Vs0",
-    "Vs": "Vs1",
-    "NumberEngines": "NumEngines",
 }
-#: The MSFS DesignSpeed array, by element index.
-DESIGN_SPEED_NAMES = ("Vc", "Vs0", "Vs1")
 
 
 def migrate_telemetry_names_elements(elements) -> int:
     """Rename the override rows among ``elements`` that use a retired telemetry
-    name (:data:`RETIRED_TELEMETRY_NAMES`, ``DesignSpeed:<i>`` and ``EngRPM``).
+    name (:data:`RETIRED_TELEMETRY_NAMES`, and ``EngRPM`` on MSFS).
 
     ``EngRPM`` on MSFS carried the engine's percent of maximum and becomes
     ``EnginePCT``: such a row declared in "Percent Over 100" delivered a 0..1
     fraction where percent is expected, so an ``L:`` variable has its scale
     multiplied by 100 (SimConnect does not convert those) and a SimVar is
-    requested in percent instead.  Elsewhere ``EngRPM`` is ``EngineRPM``.
-    Returns the number of rows changed.
+    requested in percent instead.  A row without a sim is MSFS unless its
+    variable is a dataref path.  Returns the number of rows changed.
     """
     changed = 0
     for e in elements:
@@ -769,21 +763,11 @@ def migrate_telemetry_names_elements(elements) -> int:
             e.find("name").text = RETIRED_TELEMETRY_NAMES[base] + sep + idx
             changed += 1
             continue
-        if base == "DesignSpeed":
-            try:
-                e.find("name").text = DESIGN_SPEED_NAMES[int(idx)]
-            except (ValueError, IndexError):
-                continue
-            changed += 1
-            continue
         if base != "EngRPM":
             continue
         var = (e.findtext("var") or "").strip()
         sim = (e.findtext("sim") or "").strip()
-        msfs = sim == "MSFS" or (not sim and "/" not in var)
-        if not msfs:
-            e.find("name").text = "EngineRPM" + sep + idx
-            changed += 1
+        if not (sim == "MSFS" or (not sim and "/" not in var)):
             continue
         e.find("name").text = "EnginePCT" + sep + idx
         unit = e.find("sc_unit")
