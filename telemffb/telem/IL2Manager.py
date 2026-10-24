@@ -357,9 +357,9 @@ class IL2TelemParser(TelemParserBase):
 
         packet = bytes(";".join([f"{k}={self.fmt(v)}" for k, v in self.telem_data.items()]), "utf-8")
 
-        # When MPMenu or focus-loss is detected, stop submitting frames so TelemManager
-        # times out naturally (same pattern as SimConnectManager for MSFS pause states).
-        should_stop = self.telem_data.get('MPMenu', False) or not self.telem_data.get('Focus', 1)
+        # In the multiplayer map the sim keeps sending frames: stop submitting them so
+        # TelemManager times out naturally (same pattern as SimConnectManager for MSFS pause states).
+        should_stop = self.telem_data.get('MPMenu', False)
         if should_stop:
             self._il2_stop_state = True
             return None
@@ -420,20 +420,6 @@ class IL2TelemParser(TelemParserBase):
         else:
             self.telem_data["SimPaused"] = 0
 
-        # try:
-        #     focus_window = get_focus_window.getActiveWindow().title
-        # except:
-        #     focus_window = "unknown"
-        # if G.system_settings.get('focus_pauseIL2', True):
-        #     if "Il-2" in focus_window:
-        #         self.telem_data["Focus"] = 1
-        #         self.telem_data["SimPaused"] = 0
-        #     else:
-        #         self.telem_data["Focus"] = 0
-        #         self.telem_data["SimPaused"] = 1
-        # else:
-        #     self.telem_data["Focus"] = 1
-        #     self.telem_data["SimPaused"] = 0
 
         dbg(1,f"telem tick {tick} size {packet_size}")
 

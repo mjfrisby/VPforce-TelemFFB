@@ -164,7 +164,7 @@ SIGNED_EXACT_KEYS = frozenset({
     # CollectivePos runs 0..1 ("unlike the other control axes" - see
     # BaseTelemetryData), as does NozzlePos.
     'ElevPos', 'AileronPos', 'RudderPos', 'TailRotorPos',
-    'TailRotorPedalPos', 'YokeXLinearPos', 'YokeYPos',
+    'TailRotorPitchPct', 'YokeXLinearPos', 'YokeYPos',
     # Steering angle off centre, signed left/right, and named here
     # because its "Pct" spelling matches nothing else signed.
     'CenterSteerAnglePct',

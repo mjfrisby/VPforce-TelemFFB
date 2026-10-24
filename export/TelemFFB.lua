@@ -914,7 +914,7 @@ local f_telemFFB = {
             -- Bf-109K-4 sends to TelemFFB
             stringToSend =
               string.format(
-              "PanelShake=%s;MP-MW=%.2f~%.2f;EngineRPM=%s",
+              "PanShake=%s;MP-MW=%.2f~%.2f;EngineRPM=%s",
               PanelShake,
               Manifold_Pressure,
               MW,

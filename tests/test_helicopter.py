@@ -443,7 +443,7 @@ class TestHelicopterPedals(BaseTelemetryEffectTestCase):
             .with_field("AircraftClass", "Helicopter") \
             .with_field("FFBType", "pedals") \
             .with_field("N", 100.0) \
-            .with_field("TailRotorPedalPos", 0.0) \
+            .with_field("TailRotorPitchPct", 0.0) \
             .build()
     
     def test_pedals_early_return_if_not_pedals_device(self):
@@ -1370,7 +1370,7 @@ class TestHelicopterSimvarSync(BaseTelemetryEffectTestCase):
             .with_field("AircraftClass", "Helicopter") \
             .with_field("FFBType", "pedals") \
             .with_field("N", 100.0) \
-            .with_field("TailRotorPedalPos", 0.0) \
+            .with_field("TailRotorPitchPct", 0.0) \
             .build()
 
     def test_controls_lock_simvar_subscribes_on_first_call(self):
