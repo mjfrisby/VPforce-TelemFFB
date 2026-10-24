@@ -302,11 +302,12 @@ local f_telemFFB = {
           local MCP = LoGetMCPState()
           local isAPEnabled = MCP.AutopilotOn
 
-          local hydraulicPressureSim = string.format("%.3f~%.3f", engine.HydraulicPressure.left, engine.HydraulicPressure.right)
 
           local damage = "not enabled"
           local damage_vars = "not supported"
-          local hydraulicPressure = "n/a"
+          -- HydSys is hydraulic health 0..1: the better of two gauges, or a switch
+          -- gated by the engine-info pressure; nil (not sent) without a handler
+          local hydraulicPressure = nil
 
           local AB = string.format("%.2f~%.2f", LoGetAircraftDrawArgumentValue(28), LoGetAircraftDrawArgumentValue(29))
 
@@ -436,7 +437,7 @@ local f_telemFFB = {
               297,452,663,664,665,1100
             }
 
-            hydraulicPressure = string.format("%.3f~%.3f", MainPanel:get_argument_value(404), MainPanel:get_argument_value(405))
+            hydraulicPressure = math.max(MainPanel:get_argument_value(404), MainPanel:get_argument_value(405))
 
 
             local PanelShake =
@@ -468,10 +469,10 @@ local f_telemFFB = {
             }
 
             local hyd_state = MainPanel:get_argument_value(104)
-            if hyd_state == 0 then
-              hydraulicPressure = "true"
+            if hyd_state == 0 and math.max(engine.HydraulicPressure.left, engine.HydraulicPressure.right) > 0 then
+              hydraulicPressure = 1
             else
-              hydraulicPressure = "false"
+              hydraulicPressure = 0
             end
 
             local mainRotorRPM = MainPanel:get_argument_value(123) * 360
@@ -591,7 +592,7 @@ local f_telemFFB = {
               233,235,241,244,247,249,250,265,266,267,296,297,298,299,301,302,302,303,304,305
             }
 
-            hydraulicPressure = string.format("%.3f~%.3f", MainPanel:get_argument_value(471), MainPanel:get_argument_value(472))
+            hydraulicPressure = math.max(MainPanel:get_argument_value(471), MainPanel:get_argument_value(472))
 
             local GunTrigger = MainPanel:get_argument_value(615)
             local APUoilP = MainPanel:get_argument_value(168)
@@ -617,7 +618,7 @@ local f_telemFFB = {
               225,233,234,235,236,242,243,245,246,265,266,267,296,297,298,299,300,301,302,303,303,459,460,
               461,462
             }
-            hydraulicPressure = string.format("%.3f~%.3f", MainPanel:get_argument_value(23), MainPanel:get_argument_value(24))
+            hydraulicPressure = math.max(MainPanel:get_argument_value(23), MainPanel:get_argument_value(24))
 
             mech["speedbrakes"]["value"] = 0.0
 
@@ -645,11 +646,10 @@ local f_telemFFB = {
               147,148,149,150,151,152,155,156,158,159,160,166,169,170,215,225,245
             }
             local hyd_state = MainPanel:get_argument_value(162) -- hydraulics switch
-            if hyd_state == 0 then
-              -- switch turned off
-              hydraulicPressure = "false"
+            if hyd_state ~= 0 and math.max(engine.HydraulicPressure.left, engine.HydraulicPressure.right) > 0 then
+              hydraulicPressure = 1
             else
-              hydraulicPressure = "true"
+              hydraulicPressure = 0
             end
             local mainRotorRPM = get_param_handle("BASE_SENSOR_PROPELLER_RPM"):get()
             stringToSend =
@@ -726,10 +726,10 @@ local f_telemFFB = {
             }
 
             local hyd_state = MainPanel:get_argument_value(11)
-            if hyd_state == 0 then
-              hydraulicPressure = "true"
+            if hyd_state == 0 and math.max(engine.HydraulicPressure.left, engine.HydraulicPressure.right) > 0 then
+              hydraulicPressure = 1
             else
-              hydraulicPressure = "false"
+              hydraulicPressure = 0
             end
 
             local StatusString =
@@ -1037,7 +1037,7 @@ local f_telemFFB = {
               233,235,237,239,241,244,247,248,249,266,267
             }
 
-            hydraulicPressure = string.format("%.3f~%.3f", MainPanel:get_argument_value(647), MainPanel:get_argument_value(648))
+            hydraulicPressure = math.max(MainPanel:get_argument_value(647), MainPanel:get_argument_value(648))
 
 
             stringToSend =
@@ -1060,7 +1060,7 @@ local f_telemFFB = {
               233,235,237,239,241,244,247,248,249,266,267
             }
 
-            hydraulicPressure = string.format("%.3f~%.3f", MainPanel:get_argument_value(647), MainPanel:get_argument_value(648))
+            hydraulicPressure = math.max(MainPanel:get_argument_value(647), MainPanel:get_argument_value(648))
 
 
             stringToSend =
@@ -1169,7 +1169,7 @@ local f_telemFFB = {
             local hp2_3 =  math.floor(MainPanel:get_argument_value(558) * 10) / 1000
             local hp2 = hp2_1 + hp2_2 + hp2_3
 
-            hydraulicPressure = string.format("%.3f~%.3f", hp1, hp2)
+            hydraulicPressure = math.max(hp1, hp2)
             local fuel_boom = LoGetAircraftDrawArgumentValue(22)
 
 
@@ -1211,7 +1211,7 @@ local f_telemFFB = {
                 595,596,597
               }
 
-            hydraulicPressure = string.format("%.3f", MainPanel:get_argument_value(1063))
+            hydraulicPressure = MainPanel:get_argument_value(1063)
 
 
               if getEngineRightRPM then
@@ -1297,7 +1297,7 @@ local f_telemFFB = {
               217,223,224,225,226,227,238,240,241,243,244,246,247,248,253,255,259,265,266,267,268,298,299,428,428,
               428,428
             }
-            hydraulicPressure = string.format("%.3f~%.3f", MainPanel:get_argument_value(389), MainPanel:get_argument_value(390))
+            hydraulicPressure = math.max(MainPanel:get_argument_value(389), MainPanel:get_argument_value(390))
             local fuel_boom = LoGetAircraftDrawArgumentValue(22)
             local tail_hook = LoGetAircraftDrawArgumentValue(25)
             stringToSend = string.format(
@@ -1482,8 +1482,7 @@ local f_telemFFB = {
             {"Pitch", "%.2f", math.deg(obj.Pitch)},
             {"Roll", "%.2f", math.deg(obj.Bank)},
             {"EnginePCT", "%s", engineRPM},
-            {"HydSys", "%s", hydraulicPressure},
-            {"HydPress", "%s", hydraulicPressureSim},
+            {"HydSys", "%.3f", hydraulicPressure},
             {"AccBody", "%s", AccBody},
             {"G", "%s", G},
             {"Gun", "%s", CannonShells},

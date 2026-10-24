@@ -82,35 +82,15 @@ class HydraulicLossMixIn(FFBForcesMixIn):
         value and the user's transform turns it into health.
 
         Telemetry:
-            Read:    HydSys   - Union[bool, int, float, List[float]]; hydraulic system state.
-                                 MSFS: integrity percent (0.0–1.0); bool: True=OK/False=failed;
-                                 list: per-system values, the best one counts; "n/a" = not subscribed.
-                     HydPress - Union[float, List[float]] (psi, ≥ 0); hydraulic pressure.
-                                 Default .get() value is 1 (non-zero) when absent.
-                                 Only used in DCS bool path to disambiguate HydSys=True
-                                 with zero pressure (i.e. fluid present but no pressure).
+            Read:    HydSys - float (0.0–1.0); hydraulic health, absent where the sim
+                              has no source
         """
         if self._hydraulic_source_active():
             return self._custom_hydraulic_health(telem_data)
 
-        hydraulic_sys = telem_data.get('HydSys', "n/a")
-        if hydraulic_sys == 'n/a' or hydraulic_sys is None:
+        hydraulic_sys = telem_data.get('HydSys')
+        if hydraulic_sys is None:
             return None
-
-        if isinstance(hydraulic_sys, list):
-            return utils.clamp(float(max(hydraulic_sys)), 0.0, 1.0)
-
-        if isinstance(hydraulic_sys, int) and hydraulic_sys in (0, 1):
-            hydraulic_sys = bool(hydraulic_sys)
-
-        if isinstance(hydraulic_sys, bool):
-            hydraulic_pressure = telem_data.get('HydPress', 1)  # non-zero default: keep .get()
-            if isinstance(hydraulic_pressure, list):
-                hydraulic_pressure = max(hydraulic_pressure)
-            if self._sim_is_dcs() and hydraulic_sys and hydraulic_pressure == 0:
-                hydraulic_sys = False
-            return 1.0 if hydraulic_sys else 0.0
-
         return utils.clamp(float(hydraulic_sys), 0.0, 1.0)
 
     def _ramp_hydraulic_factor(self, health: float) -> float:
@@ -146,7 +126,7 @@ class HydraulicLossMixIn(FFBForcesMixIn):
         Returns True while the effect owns damper and friction.
 
         Telemetry:
-            Read:    HydSys, HydPress - see _hydraulic_health
+            Read:    HydSys - see _hydraulic_health
             Written: _hyd_health      (debug: hydraulic health this frame, 0.0–1.0, before the ramp)
                      _hyd_factor      (debug: current hydraulic factor 0.0–1.0)
         """
@@ -195,7 +175,7 @@ class HydraulicLossMixIn(FFBForcesMixIn):
         same pair the live loop does, normal feel included.
 
         Telemetry:
-            Read:    HydSys, HydPress - see _hydraulic_health
+            Read:    HydSys - see _hydraulic_health
         """
         hyd_loss = self.ac_update_hydraulic_loss_effect(telem_data)
         self.ac_update_ffb_forces(telem_data, skip=("damper", "friction") if hyd_loss else ())

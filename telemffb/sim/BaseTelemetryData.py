@@ -799,18 +799,21 @@ class BaseTelemetryData:
 
     # -- Hydraulics --
 
-    HydSys: Optional[Union[bool, int, float, List[Union[bool, int, float]]]]
-    """Hydraulic system integrity/state.  
-    MSFS: HYDRAULIC SYSTEM INTEGRITY SimVar — percent; with the hydraulic loss
-    effect's Custom Hydraulic Variable on, the variable named there, raw.
-    Default when absent: "n/a" (use .get("HydSys", "n/a")).
+    HydSys: Optional[float]
+    """Hydraulic health, 0.0 (no hydraulics) to 1.0 (normal); absent where the sim
+    has no source.  
+    MSFS: HYDRAULIC SYSTEM INTEGRITY; with the hydraulic loss effect's Custom
+    Hydraulic Variable on, the variable named there, raw, turned into health by
+    the user's transform.  
+    DCS: per handler, the better of two cockpit gauges, or a switch gated by the
+    engine-info pressure; no key for an aircraft without a handler.  
+    XPLANE, IL2, BMS: not available.  
     """
 
-    HydPress: Optional[Union[float, List[float]]]
-    """Hydraulic pressure per system.  
-    DCS: LoGetEngineInfo().HydraulicPressure — [left, right] psi.  
-    MSFS: HYDRAULIC PRESSURE SimVar — list per system, psi.  
-    Default when absent: 1 (use .get("HydPress", 1)).  
+    HydPress: Optional[List[float]]
+    """Hydraulic pressure per system, psi.  
+    MSFS: HYDRAULIC PRESSURE 1..2.  
+    Not read by an effect.  
     """
 
     HydSwitch: Optional[Union[bool, int]]
