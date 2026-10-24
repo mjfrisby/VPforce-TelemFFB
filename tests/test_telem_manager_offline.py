@@ -263,3 +263,22 @@ class TestDeviceHelpersOffline:
         dev.set_deadzone.reset_mock()
         m.ac_update_deadzone()
         dev.set_deadzone.assert_not_called()
+
+
+class TestEngineListShape:
+    """Step 3.10: the engine keys are a list, one value per engine. A one-engine
+    producer or an override row can deliver one number; the parser wraps it so
+    no reader meets a scalar, and a list keeps its length."""
+
+    def test_a_scalar_engine_key_becomes_a_one_engine_list(self, monkeypatch):
+        monkeypatch.setattr(G, "master_instance", False, raising=False)
+        monkeypatch.setattr(G, "launched_instances", [], raising=False)
+        tm = _make_manager(monkeypatch)
+        try:
+            frame = tm._parse_telemetry_data("N=FlyInside - B206;EnginePCT=100.5;EngineRPM=0~0;PropRPM=2400;IAS=3")
+        finally:
+            _stop(tm)
+        assert frame["EnginePCT"] == [100.5]
+        assert frame["EngineRPM"] == [0, 0]
+        assert frame["PropRPM"] == [2400.0]
+        assert frame["IAS"] == 3

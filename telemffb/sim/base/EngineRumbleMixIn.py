@@ -39,11 +39,11 @@ class EngineRumbleMixIn(AircraftEffectUtilsBase):
         """Apply piston/propeller engine rumble based on RPM.
 
         Telemetry:
-            Read: PropRPM - Union[float, List[float]] (RPM, ≥ 0); propeller speed where
-                            the sim reports it; list max taken; effect suppressed below 5 RPM
-                  EngineRPM  - Union[float, List[float]] (RPM, ≥ 0); engine shaft speed, read
+            Read: PropRPM - List[float] (RPM, ≥ 0); propeller speed where the sim
+                            reports it; list max taken; effect suppressed below 5 RPM
+                  EngineRPM  - List[float] (RPM, ≥ 0); engine shaft speed, read
                             when PropRPM is absent
-                  EnginePCT  - Union[float, List[float]] (% of max, 0–100); scaled by the
+                  EnginePCT  - List[float] (% of max, 0–100); scaled by the
                             class's engine_max_rpm when neither RPM key is present
         """
         if not self.engine_prop_rumble_enabled:
@@ -56,13 +56,10 @@ class EngineRumbleMixIn(AircraftEffectUtilsBase):
         if rpm is None:
             rpm = telem_data.get("EngineRPM")
         if rpm is None:
-            pct = telem_data.get("EnginePCT") or 0.0
-            if isinstance(pct, list):
-                pct = max(pct) if pct else 0.0
+            pct = max(telem_data.get("EnginePCT") or [0.0])
             rpm = pct / 100.0 * getattr(self, "engine_max_rpm", 2700)
-
-        if isinstance(rpm, list):
-            rpm = max(rpm) if rpm else 0.0
+        else:
+            rpm = max(rpm)
 
         if rpm < 5:
             self.effects.dispose("prop_rpm0-1", "prop_rpm0-2", "prop_rpm1-1", "prop_rpm1-2")
@@ -141,7 +138,7 @@ class EngineRumbleMixIn(AircraftEffectUtilsBase):
         """Apply jet engine rumble scaled by engine power.
 
         Telemetry:
-            Read: EnginePCT - Union[float, List[float]] (% of max, 0–100); list max taken;
+            Read: EnginePCT - List[float] (% of max, 0–100); list max taken;
                            scales frequency and intensity; effect suppressed at 0
         """
         if not self.engine_jet_rumble_enabled or not self.jet_engine_rumble_intensity > 0:

@@ -728,8 +728,9 @@ class BaseTelemetryData:
     XPLANE: acf_num_engines.  
     """
 
-    EnginePCT: Optional[Union[float, List[float]]]
-    """Engine speed as percent of its maximum, 0-100, a list per engine.  
+    EnginePCT: Optional[List[float]]
+    """Engine speed as percent of its maximum, 0-100, a list, one value per
+    engine (a one-engine producer may send one number; the parser wraps it).  
     MSFS: GENERAL ENG PCT MAX RPM.  
     XPLANE: ENGN_N1_.  
     DCS: LoGetEngineInfo().RPM; F-14: the EFM related RPM × 100.  
@@ -737,8 +738,9 @@ class BaseTelemetryData:
     BMS: rpm (and rpm2).  
     """
 
-    EngineRPM: Optional[Union[float, List[float]]]
-    """Engine shaft speed in RPM, a list per engine.  
+    EngineRPM: Optional[List[float]]
+    """Engine shaft speed in RPM, a list, one value per engine (a one-engine
+    producer may send one number; the parser wraps it).  
     MSFS: GENERAL ENG RPM.  
     XPLANE: ENGN_tacrad × 9.5493.  
     DCS: the module handler's redline × percent (warbirds), the EFM fan RPM (F-14)
@@ -755,16 +757,17 @@ class BaseTelemetryData:
     a real power change from airspeed drifting on its own.
     """
 
-    PropRPM: Optional[Union[float, List[float]]]
-    """Propeller shaft speed in RPM, a list per engine, where the sim reports one.  
+    PropRPM: Optional[List[float]]
+    """Propeller shaft speed in RPM, a list, one value per engine, where the sim
+    reports one (a one-engine producer may send one number; the parser wraps it).  
     MSFS: PROP RPM.  
     XPLANE: POINT_tacrad × 9.5493.  
     DCS: the EFM propeller RPM (OV-10); absent elsewhere, the prop rumble reads EngineRPM.  
     IL2, BMS: not available.  
     """
 
-    RotorRPM: Optional[Union[float, List[float]]]
-    """Main rotor speed in RPM, present only on an aircraft with a rotor.  
+    RotorRPM: Optional[float]
+    """Main rotor speed in RPM, one value, present only on an aircraft with a rotor.  
     MSFS: ROTOR RPM:1.  
     XPLANE: POINT_tacrad[0] × 9.5493 when prop type 0 is a main rotor.  
     DCS: BASE_SENSOR_PROPELLER_RPM from the helicopter handlers.  

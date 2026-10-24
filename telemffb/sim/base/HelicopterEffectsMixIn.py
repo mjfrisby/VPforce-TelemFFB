@@ -97,8 +97,6 @@ class HelicopterEffectsMixIn(AdvancedSpringMixIn):
             WoW = wow_list[1] + wow_list[2]
 
         rotor = telem_data.RotorRPM or 0
-        if isinstance(rotor, list):
-            rotor = max(rotor)
         if WoW > 0:
             # logging.debug("On the Ground, moving forward. Probably on a Ship! - Dont play effect!")
             self.effects.dispose("etlX", "etlY", "overspeedX", "overspeedY")
@@ -187,11 +185,11 @@ class HelicopterEffectsMixIn(AdvancedSpringMixIn):
         """Apply rotor/engine rumble for helicopters.
 
         Telemetry:
-            Read: RotorRPM - Union[float, List[float]] (RPM, ≥ 0); list max taken;
-                             used to derive rumble frequency; effect suppressed below 5 RPM
+            Read: RotorRPM - float (RPM, ≥ 0); used to derive rumble frequency;
+                             effect suppressed below 5 RPM
                   N        - str; aircraft model name; NOT USED in calculation
                   TAS      - float (m/s, ≥ 0); true airspeed; NOT USED in calculation
-                  EngineRPM   - Union[float, List[float]] (RPM, ≥ 0); list max taken;
+                  EngineRPM   - List[float] (RPM, ≥ 0); list max taken;
                              rumble suppressed when zero; EnginePCT read when absent
 
         Note: N and TAS are fetched into local variables but neither influences
@@ -201,16 +199,13 @@ class HelicopterEffectsMixIn(AdvancedSpringMixIn):
             self.effects.dispose("rotor_rpm0-1", "rotor_rpm1-1")
             return
         rrpm = telem_data.RotorRPM or 0
-        if isinstance(rrpm, list):
-            rrpm = max(rrpm)
         mod = telem_data.N
         tas = telem_data.TAS or 0
         # engine running: shaft RPM where the sim reports it, else percent of max
         eng_rpm = telem_data.get("EngineRPM")
         if eng_rpm is None:
-            eng_rpm = telem_data.get("EnginePCT") or 0
-        if isinstance(eng_rpm, list):
-            eng_rpm = max(eng_rpm) if eng_rpm else 0
+            eng_rpm = telem_data.get("EnginePCT") or [0]
+        eng_rpm = max(eng_rpm)
 
         # rotor = telem_data.get("RotorRPM")
 
@@ -407,8 +402,6 @@ class HelicopterEffectsMixIn(AdvancedSpringMixIn):
             return
 
         rotor = telem_data.RotorRPM or 0
-        if isinstance(rotor, list):
-            rotor = max(rotor)
         blade_ct = blade_ct or 2
         freq = (rotor / 60.0) * blade_ct
 

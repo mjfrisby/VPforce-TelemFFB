@@ -533,7 +533,7 @@ JET_ENGINE_RUMBLE = PreviewSpec(
     # the range, so idle and full power are different feels: sweep from
     # idle to 100% with a dwell at each.  0% is silence (the effect
     # disposes), so the sweep starts at idle rather than the floor.
-    fields={'*': {'EnginePCT': (JET_IDLE_PCT, 100)}},
+    fields={'*': {'EnginePCT': lambda ac, p: [JET_IDLE_PCT + (100 - JET_IDLE_PCT) * p]}},
     duration=14.0,   # 4 s at idle, 6 s sweep, 4 s at full power
     dwell=4.0,
     tail=0.0,
@@ -551,7 +551,6 @@ GEAR_MOTION = PreviewSpec(
     fields={'*': {'Gear': (0.0, 1.0), 'RetractableGear': 1, 'IAS': 0.0}},
 )
 
-_PROP_RPM_SWEEP = ('engine_rumble_lowrpm', 'engine_rumble_highrpm')
 
 PROP_ENGINE_RUMBLE = PreviewSpec(
     effect_id='engine_prop_rumble_enabled',
@@ -565,7 +564,8 @@ PROP_ENGINE_RUMBLE = PreviewSpec(
     # the whole taper is felt in one press - idle chunk, rising pitch,
     # settling to the cruise hum - dwelling at each end long enough to
     # judge the two intensities the user tunes.
-    fields={'*': {'PropRPM': _PROP_RPM_SWEEP}},
+    fields={'*': {'PropRPM': lambda ac, p: [ac.engine_rumble_lowrpm
+                                            + (ac.engine_rumble_highrpm - ac.engine_rumble_lowrpm) * p]}},
     duration=14.0,   # 4 s at Low RPM, 6 s sweep, 4 s at High RPM
     dwell=4.0,
     tail=0.0,
@@ -1229,7 +1229,7 @@ ROTOR_RUMBLE = PreviewSpec(
     kind='hold',
     # frequency = NR / 45 x blade count, so the blade count is passed the
     # way the live loop passes it; a nonzero engine RPM is the other gate
-    fields={'*': {'RotorRPM': ROTOR_RPM_NOMINAL, 'EnginePCT': 100}},
+    fields={'*': {'RotorRPM': ROTOR_RPM_NOMINAL, 'EnginePCT': [100.0]}},
     kwargs={'blade_ct': Attr('rotor_blade_count')},
     duration=HOLD_SECONDS,
     tail=0.0,

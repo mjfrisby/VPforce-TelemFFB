@@ -46,6 +46,10 @@ from telemffb.utils import log_device_gains, upload_vpconf_profile
 if TYPE_CHECKING:
     from telemffb.sim.aircraft_base import AircraftBase
 
+#: Keys whose shape is a list, one value per engine; a producer or an override
+#: row that reports one engine may deliver one number, wrapped at parse time.
+ENGINE_LIST_KEYS = ("EnginePCT", "EngineRPM", "PropRPM")
+
 @dataclass
 class AircraftInfo:
     name: Optional[str]
@@ -743,6 +747,14 @@ class TelemManager(QObject, threading.Thread):
                     telem_data[section] = [utils.to_number(v) for v in values] if len(values) > 1 else utils.to_number(conf)
             except Exception:
                 logging.exception("Error Parsing Parameter: %s", repr(param))
+
+        # A single-engine producer, or an override row (a defaults.xml or
+        # userconfig sc_override, an X-Plane plugin override), can deliver one
+        # number for a key whose shape is a list of engines.
+        for key in ENGINE_LIST_KEYS:
+            value = telem_data.get(key)
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                telem_data[key] = [float(value)]
 
         # Merge IPC telemetry data
         self._merge_ipc_telemetry(telem_data)

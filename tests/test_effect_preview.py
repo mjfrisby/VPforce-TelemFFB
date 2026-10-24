@@ -669,16 +669,16 @@ class TestJetEngineRumblePreview(BaseTelemetryEffectTestCase):
         runner.step()
         main = self.mock_effects['je_rumble_1_1']
         cross = self.mock_effects['je_rumble_2_1']
-        assert ac._telem_data[field] == JET_IDLE_PCT
+        assert ac._telem_data[field][0] == JET_IDLE_PCT  # the first engine slot; the rest are 0
         assert main.started and cross.started
         assert main._periodic[1] == pytest.approx(0.3 * JET_IDLE_PCT / 100)
         assert main._periodic[2] == 0 and cross._periodic[2] == 90
         # idle sits the frequency at base + 10 * 0.6 (plus a slow modulation term)
         assert main._periodic[0] == pytest.approx(45 + 6, abs=3.5)
-        rpm_seen = [ac._telem_data[field]]
+        rpm_seen = [ac._telem_data[field][0]]
         for _ in range(runner.frames_total - 2):       # up to the last audible frame
             runner.step()
-            rpm_seen.append(ac._telem_data[field])
+            rpm_seen.append(ac._telem_data[field][0])
         assert rpm_seen[:40] == [JET_IDLE_PCT] * 40                 # idle dwell
         assert rpm_seen[100:] == [pytest.approx(100)] * 39          # full-power dwell
         assert main._periodic[1] == pytest.approx(0.3)              # intensity * 100/100
@@ -733,7 +733,7 @@ class TestPropEngineRumblePreview(BaseTelemetryEffectTestCase):
         # one to inspect - and with the dwell it is already at High RPM.
         for _ in range(runner.frames_total - 1):
             runner.step()
-            rpm_seen.append(ac._telem_data[field])
+            rpm_seen.append(ac._telem_data[field][0])
             main = self.mock_effects['prop_rpm0-1']
             if len(rpm_seen) == 1:
                 assert main.started

@@ -37,7 +37,7 @@ class TestPropEngineRumble(BaseTelemetryEffectTestCase):
 
     def test_classic_renderer_structure(self):
         inst = self._inst()
-        self._update(inst, self._telem(PropRPM=2400.0))
+        self._update(inst, self._telem(PropRPM=[2400.0]))
         base = inst.ac_calc_engine_intensity(2400.0)
         depth = ((650 / 60.0) / 40.0) ** 2
         f, m, d, kw = self.mock_effects["prop_rpm0-1"]._periodic
@@ -57,13 +57,13 @@ class TestPropEngineRumble(BaseTelemetryEffectTestCase):
         # are equal (bit-identical legacy chunk), at cruise the twins are
         # nearly gone and the mains carry the pair's RMS.
         inst = self._inst()
-        self._update(inst, self._telem(PropRPM=650.0))
+        self._update(inst, self._telem(PropRPM=[650.0]))
         base = inst.ac_calc_engine_intensity(650.0)
         mags = [self.mock_effects[s]._periodic[1]
                 for s in ("prop_rpm0-1", "prop_rpm0-2",
                           "prop_rpm1-1", "prop_rpm1-2")]
         assert mags == [pytest.approx(base, abs=1e-6)] * 4
-        self._update(inst, self._telem(PropRPM=2400.0))
+        self._update(inst, self._telem(PropRPM=[2400.0]))
         base = inst.ac_calc_engine_intensity(2400.0)
         depth = ((650 / 60.0) / 40.0) ** 2
         main = self.mock_effects["prop_rpm0-1"]._periodic[1]
@@ -92,11 +92,11 @@ class TestPropEngineRumble(BaseTelemetryEffectTestCase):
 
         monkeypatch.setattr(utils, "sine_point_in_time", fake_sine)
         inst = self._inst()
-        self._update(inst, self._telem(PropRPM=650.0))
+        self._update(inst, self._telem(PropRPM=[650.0]))
         assert amplitudes[-2:] == [pytest.approx(3.0)] * 2
-        self._update(inst, self._telem(PropRPM=300.0))  # below: still full
+        self._update(inst, self._telem(PropRPM=[300.0]))  # below: still full
         assert amplitudes[-2:] == [pytest.approx(3.0)] * 2
-        self._update(inst, self._telem(PropRPM=2400.0))
+        self._update(inst, self._telem(PropRPM=[2400.0]))
         assert amplitudes[-2:] == [pytest.approx(3.0 * (650 / 60.0) / 40.0)] * 2
 
     def test_falls_back_from_propeller_to_engine_speed_to_percent(self):
@@ -104,7 +104,7 @@ class TestPropEngineRumble(BaseTelemetryEffectTestCase):
         self._update(inst, self._telem(src="DCS", EngineRPM=[3000.0, 2970.0]))
         assert self.mock_effects["prop_rpm0-1"]._periodic[0] == pytest.approx(50.0)
         inst = self._inst()
-        self._update(inst, self._telem(src="IL2", EngineRPM=1800.0))
+        self._update(inst, self._telem(src="IL2", EngineRPM=[1800.0]))
         assert self.mock_effects["prop_rpm0-1"]._periodic[0] == pytest.approx(30.0)
         inst = self._inst()
         inst.engine_max_rpm = 2700
@@ -113,11 +113,11 @@ class TestPropEngineRumble(BaseTelemetryEffectTestCase):
 
     def test_disposes_when_disabled_or_stopped(self):
         inst = self._inst()
-        self._update(inst, self._telem(PropRPM=2400.0))
+        self._update(inst, self._telem(PropRPM=[2400.0]))
         assert self.mock_effects.get("prop_rpm0-1") is not None
-        self._update(inst, self._telem(PropRPM=0.0))
+        self._update(inst, self._telem(PropRPM=[0.0]))
         assert self.mock_effects.get("prop_rpm0-1") is None
-        self._update(inst, self._telem(PropRPM=2400.0))
+        self._update(inst, self._telem(PropRPM=[2400.0]))
         inst.engine_prop_rumble_enabled = False
-        self._update(inst, self._telem(PropRPM=2400.0))
+        self._update(inst, self._telem(PropRPM=[2400.0]))
         assert self.mock_effects.get("prop_rpm0-1") is None

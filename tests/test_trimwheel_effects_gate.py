@@ -20,7 +20,7 @@ def _telem(ffb_type):
             .ffb_type(ffb_type)
             .set("N", "TestAircraft")
             .set("InHangar", 0)
-            .set("PropRPM", 2400.0)
+            .set("PropRPM", [2400.0])
             .set("IAS", 60.0)
             .set("AccBody", [0, 1, 0])
             .set("VelWorld", [0.0, 0.0, 60.0])
