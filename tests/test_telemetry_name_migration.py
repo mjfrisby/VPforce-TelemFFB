@@ -72,6 +72,7 @@ def test_table_names_rename_without_scaling_and_other_names_are_left_alone(user)
         row("sc_overrides", name="Vs", model="Baron2.*", sim="XPLANE", var="sim/aircraft/view/acf_Vs"),
         row("sc_overrides", name="NumberEngines", model="Twin.*", sim="XPLANE", var="sim/aircraft/engine/acf_num_engines"),
         row("sc_overrides", name="CanopyPos", model="Bubble.*", sim="XPLANE", var="sim/flightmodel/controls/canopy_ratio"),
+        row("sc_overrides", name="SpeedbrakePos", model="Jet.*", sim="XPLANE", var="sim/flightmodel2/controls/speedbrake_ratio"),
         row("sc_overrides", name="DesignSpeed:2", model="Cub.*", sim="MSFS", var="L:Cub.Vs1", sc_unit="knots"),
     ])
     assert migrate_telemetry_names_userconfig(str(user)) is True
@@ -87,5 +88,6 @@ def test_table_names_rename_without_scaling_and_other_names_are_left_alone(user)
     assert rows["Baron2.*"]["name"] == "Vs1"
     assert rows["Twin.*"]["name"] == "NumEngines"
     assert rows["Bubble.*"]["name"] == "Canopy"
+    assert rows["Jet.*"]["name"] == "Speedbrake"
     assert rows["Cub.*"]["name"] == "Vs1"
     assert rows["Cub.*"]["sc_unit"] == "knots"

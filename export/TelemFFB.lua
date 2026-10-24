@@ -1201,7 +1201,8 @@ local f_telemFFB = {
               local f14_Splr_L_Inner = LoGetAircraftDrawArgumentValue(1011)
               local f14_Splr_R_Inner = LoGetAircraftDrawArgumentValue(1012)
               local f14_Splr_R_Outer = LoGetAircraftDrawArgumentValue(1013)
-              local f14_DLC_Spoiler = string.format("%.2f~%.2f~%.2f~%.2f", f14_Splr_L_Outer, f14_Splr_L_Inner, f14_Splr_R_Inner, f14_Splr_R_Outer)
+              -- Spoilers is one value, weighted as the DLL weights it
+              local f14_DLC_Spoiler = 0.85 * (f14_Splr_L_Inner + f14_Splr_R_Inner) + 0.15 * (f14_Splr_L_Outer + f14_Splr_R_Outer) / 2.0
               local REngine_RPM = "0"
               local LEngine_RPM = "0"
               damage_vars = {
@@ -1249,7 +1250,7 @@ local f_telemFFB = {
               -- F-14 sends to TelemFFB
               stringToSend =
                 string.format(
-                "%s;Spoilers=%s;FuelBoom=%2f;TailHook=%2f;LaunchBar=%2f;WingFold=%2f",
+                "%s;Spoilers=%.3f;FuelBoom=%2f;TailHook=%2f;LaunchBar=%2f;WingFold=%2f",
                 additionalData,
                 f14_DLC_Spoiler,
                 fuel_boom,

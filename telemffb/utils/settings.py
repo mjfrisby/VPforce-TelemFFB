@@ -739,6 +739,7 @@ DEVICE_ROLES = ("joystick", "pedals", "collective", "trimwheel")
 RETIRED_TELEMETRY_NAMES = {
     "EngPCT": "EnginePCT",
     "CanopyPos": "Canopy",
+    "SpeedbrakePos": "Speedbrake",
     "Vne": "RefMaxIAS",
     "Vso": "Vs0",
     "Vs": "Vs1",

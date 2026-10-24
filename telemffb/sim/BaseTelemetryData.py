@@ -532,10 +532,11 @@ class BaseTelemetryData:
 
     Speedbrake: Optional[float]
     """Speedbrake deployment, 0.0 to 1.0.  
+    XPLANE: speedbrake_ratio.  
     DCS: LoGetMechInfo speedbrakes.value.  
     IL2: AIR_BRAKES.  
     BMS: speedBrake.  
-    MSFS, XPLANE: not available.  
+    MSFS: not available.  
     """
 
     Canopy: Optional[float]
