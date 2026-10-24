@@ -696,6 +696,17 @@ class BaseTelemetryData:
     so the contention probe measures this axis without judging it.
     """
 
+    YokeXLinearPos: Optional[float]
+    """The sim's own stick or yoke position, lateral, -1..1.
+    MSFS: YOKE X POSITION LINEAR.  Read by the axis contention probe.
+    DCS sends its cockpit stick position as StickX/StickY (no shared reader).
+    """
+
+    YokeYPos: Optional[float]
+    """The sim's own stick or yoke position, longitudinal, -1..1.
+    MSFS: YOKE Y POSITION.  Read by the axis contention probe.
+    """
+
     RudderTrimPct: Optional[float]
     """Rudder trim as percentage.
     MSFS: RUDDER TRIM PCT SimVar — percent.
@@ -1033,13 +1044,14 @@ class BaseTelemetryData:
     """
 
     StickX: Optional[float]
-    """Stick X-axis value.  
-    MSFS: YOKE X POSITION SimVar — via sc_overrides.  
+    """The cockpit stick position, lateral, -1..1.  
+    DCS: the AV-8B and MiG-19 handlers' stick draw argument; read by the DCS
+    trim workaround.  
     """
 
     StickY: Optional[float]
-    """Stick Y-axis value.  
-    MSFS: YOKE Y POSITION SimVar — via sc_overrides.  
+    """The cockpit stick position, longitudinal, -1..1.  
+    DCS: as StickX.  
     """
 
     CP_XY: Optional[str]
@@ -1062,13 +1074,15 @@ class BaseTelemetryData:
     """
 
     CyclicTrimX: Optional[float]
-    """Cyclic trim position (lateral).  
-    MSFS: ROTOR LATERAL TRIM PCT SimVar — percent.  
+    """Lateral cyclic trim, -1..1.  
+    MSFS: ROTOR LATERAL TRIM PCT.  
+    XPLANE: aileron_trim.  
     """
 
     CyclicTrimY: Optional[float]
-    """Cyclic trim position (longitudinal).
-    MSFS: ROTOR LONGITUDINAL TRIM PCT SimVar — percent.
+    """Longitudinal cyclic trim, -1..1.  
+    MSFS: ROTOR LONGITUDINAL TRIM PCT.  
+    XPLANE: elevator_trim.  
     """
 
     BladeSlap: Optional[float]

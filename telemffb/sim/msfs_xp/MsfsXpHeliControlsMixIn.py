@@ -297,12 +297,8 @@ class MsfsXpHeliControlsMixIn(MsfsXpFlightControlsMixIn):
             Read (via _initialize_cyclic_if_needed): SimOnGround - int (0 or 1)
             Read (via _update_cyclic_trim, when trim_following):
                   ForceTrimSW          - bool; suppresses trim offset updates when False
-            Read (MSFS trim-following): CyclicTrimX - float (percent, –100 to 100);
-                                                        lateral cyclic trim position
-                                         CyclicTrimY - float (percent, –100 to 100);
-                                                        longitudinal cyclic trim position
-            Read (XPLANE trim-following): AileronTrimPct - float (–1.0 to 1.0); roll trim pct
-                                           ElevTrimPct   - float (–1.0 to 1.0); pitch trim pct
+            Read (trim-following): CyclicTrimX - float (–1.0 to 1.0); lateral cyclic trim
+                                   CyclicTrimY - float (–1.0 to 1.0); longitudinal cyclic trim
             Written: phys_x, phys_y  (float, –1.0 to 1.0; current physical stick position)
                      StickXY         ([float, float]; stick [x, y] at trim engage)
                      StickXY_offset  ([float, float]; cyclic center [x, y] at trim engage)
@@ -370,15 +366,8 @@ class MsfsXpHeliControlsMixIn(MsfsXpFlightControlsMixIn):
         # NEW: don't mutate offsets while trim-release is active
         if getattr(self, "cyclic_trim_release_active", 0):
             return
-        if self._sim_is_msfs():
-            cyclic_x_trim = telem_data.CyclicTrimX or 0
-            cyclic_y_trim = telem_data.CyclicTrimY or 0
-        elif self._sim_is_xplane():
-            cyclic_x_trim = telem_data.AileronTrimPct or 0
-            cyclic_y_trim = telem_data.ElevTrimPct or 0
-        else:
-            raise ValueError("Unknown simulator for cyclic trim")
-
+        cyclic_x_trim = telem_data.CyclicTrimX or 0
+        cyclic_y_trim = telem_data.CyclicTrimY or 0
 
         cyclic_x_trim = clamp(cyclic_x_trim * self.joystick_trim_follow_gain_physical_x * self.joystick_x_axis_scale, -1, 1)
         cyclic_y_trim = clamp(cyclic_y_trim * self.joystick_trim_follow_gain_physical_y * self.joystick_y_axis_scale, -1, 1)

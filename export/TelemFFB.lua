@@ -1181,7 +1181,7 @@ local f_telemFFB = {
 
             stringToSend =
               string.format(
-              "AileronTrim=%.3f;RudderTrim=%.3f;StickX=%.3f;StickY=%.3f;FuelBoom=%2f;dbg_recv_cmds=%s",
+              "AileronTrimPct=%.3f;RudderTrimPct=%.3f;StickX=%.3f;StickY=%.3f;FuelBoom=%2f;dbg_recv_cmds=%s",
               AileronTrim,
               RudderTrim,
               stickX,
