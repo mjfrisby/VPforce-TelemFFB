@@ -748,11 +748,11 @@ def migrate_telemetry_names_elements(elements) -> int:
     name (:data:`RETIRED_TELEMETRY_NAMES`, and ``EngRPM`` on MSFS).
 
     ``EngRPM`` on MSFS carried the engine's percent of maximum and becomes
-    ``EnginePCT``: such a row declared in "Percent Over 100" delivered a 0..1
-    fraction where percent is expected, so an ``L:`` variable has its scale
-    multiplied by 100 (SimConnect does not convert those) and a SimVar is
-    requested in percent instead.  A row without a sim is MSFS unless its
-    variable is a dataref path.  Returns the number of rows changed.
+    ``EnginePCT``: a SimVar row declared in "Percent Over 100" delivered a 0..1
+    fraction where percent is expected, so it is requested in percent instead.
+    SimConnect applies no unit to an ``L:`` variable, which delivers its value
+    as it is, so such a row keeps its scale.  A row without a sim is MSFS
+    unless its variable is a dataref path.  Returns the number of rows changed.
     """
     changed = 0
     for e in elements:
@@ -771,23 +771,9 @@ def migrate_telemetry_names_elements(elements) -> int:
             continue
         e.find("name").text = "EnginePCT" + sep + idx
         unit = e.find("sc_unit")
-        if unit is not None and (unit.text or "").strip().lower() == "percent over 100":
-            if var.upper().startswith("L:"):
-                scale = e.find("scale")
-                raw = (scale.text or "").strip() if scale is not None else ""
-                try:
-                    factor = float(raw) if raw else 1.0
-                except ValueError:
-                    factor = None  # an expression: left for the user, logged below
-                if factor is None:
-                    logging.warning(f"telemetry name migration: row {e.findtext('model') or e.findtext('class')!r} "
-                                    f"keeps its expression scale {raw!r}; it delivers a 0..1 fraction")
-                else:
-                    if scale is None:
-                        scale = ET.SubElement(e, "scale")
-                    scale.text = f"{factor * 100:g}"
-            else:
-                unit.text = "percent"
+        if (unit is not None and (unit.text or "").strip().lower() == "percent over 100"
+                and not var.upper().startswith("L:")):
+            unit.text = "percent"
         changed += 1
     return changed
 

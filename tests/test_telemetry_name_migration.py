@@ -1,7 +1,7 @@
 """Override rows under a retired telemetry name are renamed: EngPCT to
 EnginePCT anywhere, and EngRPM on MSFS, where it carried the percent of
-maximum, to EnginePCT with a 0..1 L:var scaled to percent.  Other names are
-left as they are."""
+maximum, to EnginePCT; a SimVar row declared Percent Over 100 is requested in
+percent and an L:var row keeps its scale.  Other names are left as they are."""
 import xml.etree.ElementTree as ET
 
 import pytest
@@ -30,7 +30,7 @@ def user(tmp_path):
     return tmp_path / "userconfig_v3.xml"
 
 
-def test_msfs_percent_rows_are_renamed_and_scaled_once(user):
+def test_msfs_percent_rows_are_renamed_once_and_simvars_requested_in_percent(user):
     write_config(user, [
         row("sc_overrides", name="EngRPM", model="FlyInside B206.*", sim="MSFS",
             var="L:Aircraft.Engine.1.Turbine.N2.Smooth", sc_unit="Percent Over 100"),
@@ -44,9 +44,9 @@ def test_msfs_percent_rows_are_renamed_and_scaled_once(user):
     assert migrate_telemetry_names_userconfig(str(user)) is True
     rows = overrides(user)
     assert rows["FlyInside B206.*"]["name"] == "EnginePCT"
-    assert rows["FlyInside B206.*"]["scale"] == "100"
+    assert "scale" not in rows["FlyInside B206.*"]
     assert rows["Twin.*"]["name"] == "EnginePCT:1"
-    assert rows["Twin.*"]["scale"] == "50"
+    assert rows["Twin.*"]["scale"] == "0.5"
     assert rows["Jet.*"]["name"] == "EnginePCT"
     assert rows["Jet.*"]["sc_unit"] == "percent"
     assert "scale" not in rows["Jet.*"]
