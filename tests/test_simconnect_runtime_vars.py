@@ -35,6 +35,17 @@ def rebuild(m):
     return dict(m.sv_dict)
 
 
+def test_an_array_takes_one_scale_per_element():
+    arr = SimVarArray("VelRotBody", "ROTATION VELOCITY BODY <>", "degrees per second",
+                      keywords=("X", "Y", "Z"), scale=(-1, None, 2))
+    assert [v._calculate(3.0) for v in arr.vars] == [-3.0, 3.0, 6.0]
+    assert [v._calculate(3.0) for v in arr.clone().vars] == [-3.0, 3.0, 6.0]
+    indexed = SimVarArray("PropRPM", "PROP RPM", "rpm", min=1, max=2, scale=(None, 0.5))
+    assert [v._calculate(10.0) for v in indexed.vars] == [10.0, 5.0]
+    with pytest.raises(ValueError):
+        SimVarArray("Bad", "X <>", "number", keywords=("A", "B"), scale=(1,))
+
+
 def test_a_variable_survives_a_rebuild_another_caller_asked_for():
     m = make_manager()
     m.add_simvar("hpgAfcsMaster", "L:EFB_AFCS_MASTER", "number", source=RUNTIME_SOURCE_OVERRIDE)

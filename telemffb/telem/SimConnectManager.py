@@ -243,7 +243,8 @@ class SimVarArray:
         var (str): The SimConnect variable template with placeholders
         unit (str): The unit specification for all variables in the array
         type: The SimConnect data type for all variables
-        scale (float): Optional scaling factor applied to all values
+        scale (float | sequence): Optional scaling applied to every value, or one
+            entry per element (None for an element left as read)
         vars (list): List of individual SimVar instances in this array
         values (list): Current values for each variable in the array
         min (int): Minimum index for indexed variables
@@ -260,7 +261,8 @@ class SimVarArray:
             var (str): SimConnect variable template (use <> for keyword substitution)
             unit (str): Unit specification for all variables
             type: SimConnect data type constant
-            scale (float, optional): Scaling factor for all values
+            scale (float or sequence, optional): Scaling factor for all values,
+                or one per element in keyword or index order
             min (int): Minimum index for indexed variables (default: 0)
             max (int): Maximum index for indexed variables (default: 1)
             keywords (tuple, optional): Keywords for keyword-based variables
@@ -275,11 +277,16 @@ class SimVarArray:
         self.min = min
         self.max = max
         self.keywords = keywords
+        count = len(keywords) if keywords is not None else max - min + 1
+        per_element = isinstance(scale, (list, tuple))
+        if per_element and len(scale) != count:
+            raise ValueError(f"SimVarArray '{name}': {len(scale)} scales for {count} elements")
+        scales = list(scale) if per_element else [scale] * count
         if keywords is not None:
             for key in keywords:
                 index = keywords.index(key)
                 simvar = var.replace("<>", key)
-                v = SimVar(name, simvar, unit, None, type, scale)
+                v = SimVar(name, simvar, unit, None, type, scales[index])
                 v.index = index
                 v.parent = self
                 self.vars.append(v)
@@ -289,7 +296,7 @@ class SimVarArray:
                 if index < min:
                     self.values.append(0)
                 else:
-                    v = SimVar(name, f"{var}:{index}", unit, None, type, scale)
+                    v = SimVar(name, f"{var}:{index}", unit, None, type, scales[index - min])
                     v.index = index
                     v.parent = self
                     self.vars.append(v)
@@ -426,8 +433,16 @@ class SimConnectManager(threading.Thread):
         SimVar("CyclicTrimX", "ROTOR LATERAL TRIM PCT", "Percent Over 100"),
         SimVar("CyclicTrimY", "ROTOR LONGITUDINAL TRIM PCT", "Percent Over 100"),
         SimVar("Heading", "PLANE HEADING DEGREES TRUE", "degrees"),
-        SimVarArray("VelRotBody", "ROTATION VELOCITY BODY <>", "degrees per second", keywords=("X", "Y", "Z")),
-        SimVarArray("AccRotBody", "ROTATION ACCELERATION BODY <>", "degrees per second squared", keywords=("X", "Y", "Z")),
+        # [pitch, yaw, roll] rates.  MSFS reports the pitch and roll rates with the
+        # opposite sign to the nose-up and right-roll convention the other sims
+        # use (C172 pull-up and right roll, 2026-10-30: both correlated -0.9 with
+        # the attitude's derivative), so those two elements are negated.  The yaw
+        # rate already reads nose-right positive (taxi turn against the heading
+        # rate, correlation +0.96), so it stays as read.
+        SimVarArray("VelRotBody", "ROTATION VELOCITY BODY <>", "degrees per second",
+                    keywords=("X", "Y", "Z"), scale=(-1, None, -1)),
+        SimVarArray("AccRotBody", "ROTATION ACCELERATION BODY <>", "degrees per second squared",
+                    keywords=("X", "Y", "Z"), scale=(-1, None, -1)),
         SimVar("Vc", "DESIGN SPEED VC", "meter/second"),
         SimVar("Vs0", "DESIGN SPEED VS0", "meter/second"),
         SimVar("Vs1", "DESIGN SPEED VS1", "meter/second"),
