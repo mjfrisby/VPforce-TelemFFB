@@ -505,7 +505,7 @@ class BaseTelemetryData:
 
     Gear: Optional[float]
     """Gear extension, 0.0 up to 1.0 down.  
-    MSFS: GEAR TOTAL PCT EXTENDED.  
+    MSFS: GEAR LEFT POSITION.  
     XPLANE: the most extended leg of deploy_ratio.  
     DCS: LoGetMechInfo gear.value.  
     IL2: the most extended leg of LGEARS_STATE.  

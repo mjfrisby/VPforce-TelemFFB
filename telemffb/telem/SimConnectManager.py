@@ -452,7 +452,10 @@ class SimConnectManager(threading.Thread):
         SimVarArray("VelWorld", "VELOCITY WORLD <>", "meter/second", keywords= ("X", "Y", "Z")),
         SimVarArray("WeightOnWheels", "CONTACT POINT COMPRESSION", "Number", min=0, max=2),
         SimVar("Flaps", "TRAILING EDGE FLAPS LEFT PERCENT", "Percent Over 100"),
-        SimVar("Gear", "GEAR TOTAL PCT EXTENDED", "Percent Over 100"),
+        # GEAR LEFT POSITION, not GEAR TOTAL PCT EXTENDED: the total var is cataloged as
+        # Percent but the sim reports it 0..1, so a Percent Over 100 request reads 0.01
+        # fully extended (C172, 2026-10-30); the per-leg var is 0..1 as documented.
+        SimVar("Gear", "GEAR LEFT POSITION", "Percent Over 100"),
         SimVar("RetractableGear", "IS GEAR RETRACTABLE", "bool", datatype=DATATYPE_INT32),
         SimVar("Spoilers", "SPOILERS LEFT POSITION", "Percent Over 100"),
         SimVar("Canopy", "CANOPY OPEN", "Percent Over 100"),
