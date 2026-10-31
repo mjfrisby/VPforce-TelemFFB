@@ -4388,7 +4388,6 @@
 		<prereq>airflow_group</prereq>
 		<DCS>true</DCS>
 		<BMS>true</BMS>
-		<MSFS>true</MSFS>
 		<joystick>true</joystick>
 		<value>false</value>
 	</defaults>
@@ -4404,7 +4403,6 @@
 		<info>Adjust the maximum intensity the wind effect can attain</info>
 		<DCS>true</DCS>
 		<BMS>true</BMS>
-		<MSFS>true</MSFS>
 		<joystick>true</joystick>
 		<pedals>true</pedals>
 		<validvalues>0,100</validvalues>
