@@ -350,6 +350,7 @@ local f_telemFFB = {
 
           -- world vectors in the MSFS frame [east, up, north]; DCS reports [north, up, east]
           local velocityVectors = string.format("%.2f~%.2f~%.2f", vectorVel.z, vectorVel.y, vectorVel.x)
+          local groundSpeed = math.sqrt(vectorVel.x^2 + vectorVel.z^2)
 
           local incidence_vec = Vector(vectorVel.x, vectorVel.y, vectorVel.z)
           incidence_vec = incidence_vec - wind_vec
@@ -1489,6 +1490,7 @@ local f_telemFFB = {
             {"Gun", "%s", CannonShells},
             {"AmbWind", "%s", windVelocityVectors},
             {"VelWorld", "%s", velocityVectors},
+            {"GroundSpeed", "%.2f", groundSpeed},
             {"VerticalSpeed", "%s", vertical_speed},
             {"MSL", "%.2f", altAsl},
             {"AGL", "%.2f", altAgl},

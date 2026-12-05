@@ -102,6 +102,7 @@ class BMSManager(TelemParserBase):
         self.acceleration_Gs: List[float] = [0, 0, 0]
         self.airspeed_kias: float = 0.0
         self.airspeed_true: float = 0.0  # m/s
+        self.ground_speed: float = 0.0  # m/s
         self.airspeed_mach: float = 0.0
         self.alpha_deg: float = 0.0
         self.altitude_agl: Optional[float] = None  # only with a valid radar altitude
@@ -264,6 +265,7 @@ class BMSManager(TelemParserBase):
         self.acceleration_Gs = [0.0, data.gs, 0.0]  # Normal G in middle position
 
         self.vertical_speed = -data.zDot * ft_to_m  # zDot is the down rate
+        self.ground_speed = math.hypot(data.xDot, data.yDot) * ft_to_m  # north and east rates
         self.altitude_agl = None
 
         # AoA for ownship
@@ -329,6 +331,7 @@ class BMSManager(TelemParserBase):
         
         # Flight parameters - match aircraft_base field names
         self.telem_data['TAS'] = self.airspeed_true
+        self.telem_data['GroundSpeed'] = self.ground_speed
         self.telem_data['IAS'] = self.airspeed_kias * knots_to_ms
         self.telem_data['Mach'] = self.airspeed_mach
         if self.altitude_agl is not None:

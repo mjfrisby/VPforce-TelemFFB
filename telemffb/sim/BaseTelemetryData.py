@@ -138,10 +138,12 @@ class BaseTelemetryData:
     """
 
     GroundSpeed: Optional[float]
-    """Ground speed.  
-    DCS: computed from velocity vectors in TelemFFB.lua.  
-    MSFS: GROUND VELOCITY SimVar — m/s.  
-    IL2/BMS: not available.  
+    """Ground speed, m/s.  
+    MSFS: GROUND VELOCITY.  
+    X-Plane: sim/flightmodel/position/groundspeed.  
+    DCS: the horizontal magnitude of the velocity vector (DLL and Lua).  
+    BMS: the horizontal magnitude of the north and east rates.  
+    IL-2: not available.  
     """
 
     DynPressure: Optional[float]
